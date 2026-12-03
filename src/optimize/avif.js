@@ -16,9 +16,7 @@ const pluginName = '@localnerve/optimize-avif';
  * avif options reference:
  * https://github.com/jamsinclair/jSquash/blob/main/packages/avif/meta.ts
  *
- * @param {Object} settings - Build settings
- * @param {Object} [settings.avifOptions] - Options forwarded to the libavif encoder
- * @param {boolean} settings.prod - Enable optimization only when true
+ * @param {import('../utils.js').Settings} settings - Build settings
  * @returns {Transform} A Node.js Transform stream in object mode
  */
 export function avif (settings) {

@@ -1,22 +1,56 @@
 {
   "name": "@localnerve/gulp-images",
-  "version": "0.11.1",
+  "version": "1.0.0",
   "description": "Reusable gulp image processing transforms: optimize (svg, jpeg, png, avif, jxl), responsive, and transform (toWebp, toAvif, toJxl).",
   "type": "module",
   "scripts": {
     "lint": "eslint src/ test/",
     "test": "node --test --experimental-test-coverage test/*.test.js",
     "test:fixture:generate": "node test/fixtures/generate.js",
-    "check": "npm run lint && npm run test"
+    "typecheck": "tsc -p tsconfig.check.json",
+    "build:types": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run lint && npm test && npm run typecheck && npm run build:types",
+    "check": "npm run lint && npm run typecheck && npm run test"
   },
+  "types": "./types/index.d.ts",
   "exports": {
-    ".": "./src/index.js",
-    "./optimize": "./src/optimize/index.js",
-    "./responsive": "./src/responsive/index.js",
-    "./transform": "./src/transform/index.js"
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./optimize": {
+      "types": "./types/optimize/index.d.ts",
+      "default": "./src/optimize/index.js"
+    },
+    "./responsive": {
+      "types": "./types/responsive/index.d.ts",
+      "default": "./src/responsive/index.js"
+    },
+    "./transform": {
+      "types": "./types/transform/index.d.ts",
+      "default": "./src/transform/index.js"
+    },
+    "./utils": {
+      "types": "./types/utils.d.ts",
+      "default": "./src/utils.js"
+    }
   },
   "files": [
-    "src"
+    "src",
+    "types",
+    "docs",
+    "AGENTS.md",
+    "llms.txt",
+    "examples/README.md",
+    "examples/node-build-stream/build.mjs",
+    "examples/node-build-stream/package.json",
+    "examples/node-build-stream/README.md",
+    "examples/gulp/gulpfile.mjs",
+    "examples/gulp/package.json",
+    "examples/gulp/README.md",
+    "examples/vanilla/build.mjs",
+    "examples/vanilla/package.json",
+    "examples/vanilla/README.md"
   ],
   "keywords": [
     "gulp",
@@ -56,19 +90,21 @@
     "@jsquash/oxipng": "^2.3.0",
     "@jsquash/png": "^3.1.1",
     "@jsquash/webp": "^1.5.0",
-    "@localnerve/gulp-responsive": "^9.0.1",
-    "plugin-error": "^2.0.1",
+    "@localnerve/gulp-responsive": "^9.0.2",
     "svgo": "^4.1.0",
     "wasm-feature-detect": "^1.10.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.15.0",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
     "gulp": "^5.0.1",
+    "node-build-stream": "^1.1.1",
+    "typescript": "^7.0.2",
     "vinyl": "^3.0.1"
   },
   "overrides": {
-    "minimatch": "^11.0.9"
+    "minimatch": "^11.0.10"
   },
   "funding": [
     {

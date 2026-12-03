@@ -6,6 +6,7 @@ import js from '@eslint/js';
 export default [
   js.configs.recommended,
   {
+    name: 'src-test',
     files: ['src/**/*.js', 'test/**/*.js'],
     languageOptions: {
       ecmaVersion: 2023,
@@ -33,6 +34,7 @@ export default [
     }
   },
   {
+    name: 'test',
     // test files — allow test-runner globals
     files: ['test/**/*.js'],
     languageOptions: {
@@ -43,6 +45,17 @@ export default [
         after: 'readonly',
         beforeEach: 'readonly',
         afterEach: 'readonly',
+      }
+    }
+  },
+  {
+    name: 'examples-scripts',
+    files: ['examples/**/*.{js,mjs}', 'scripts/**/*.{js,mjs}'],
+    languageOptions: {
+      ecmaVersion: 2023,
+      globals: {
+        process: 'readonly',
+        console: 'readonly'
       }
     }
   },

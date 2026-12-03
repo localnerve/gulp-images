@@ -28,9 +28,8 @@ const pluginName = '@localnerve/to-avif';
  * Avif encoder options reference:
  * https://github.com/jamsinclair/jSquash/blob/main/packages/avif/meta.ts
  *
- * @param {Object} settings - Build settings
- * @param {Object} [settings.avifOptions] - Options forwarded to the avif encoder
- * @param {Object} [output] - Optional object to receive updated image metadata
+ * @param {import('../utils.js').Settings} settings - Build settings
+ * @param {import('../utils.js').OutputMetadata} [output] - Optional object to receive updated image metadata
  *   (same shape written by `responsive`): output[key][width] = { basename, mimeType }
  * @returns {Transform} A Node.js Transform stream in object mode
  */
@@ -56,7 +55,7 @@ export function toAvif(settings, output) {
           const name = path.parse(file.relative).name;
           const nameParts = name.split('-');
           const key = nameParts.slice(0, 2).join('-');
-          const width = nameParts.slice(2, 3)[0];
+          const width = Number(nameParts.slice(2, 3)[0]);
 
           const imageData = await decoders[decoderIndex](file.contents);
           file.contents = Buffer.from(await encodeAvif(imageData, avifOptions));

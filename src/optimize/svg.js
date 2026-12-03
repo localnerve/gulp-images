@@ -14,9 +14,7 @@ const pluginName = '@localnerve/optimize-svg';
  * Gulp Transform that optimizes SVG files using svgo.
  * When `settings.prod` is false (non-production), files pass through unchanged.
  *
- * @param {Object} settings - Build settings
- * @param {Object} [settings.svgoOptions] - Options forwarded to svgo `optimize()`
- * @param {boolean} settings.prod - Enable optimization only when true
+ * @param {import('../utils.js').Settings} settings - Build settings
  * @returns {Transform} A Node.js Transform stream in object mode
  */
 export function svg (settings) {

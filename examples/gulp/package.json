@@ -1,0 +1,17 @@
+{
+  "name": "example-gulp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runnable @localnerve/gulp-images build driven by classic gulp (still fully supported)",
+  "type": "module",
+  "scripts": {
+    "build": "gulp"
+  },
+  "dependencies": {
+    "@localnerve/gulp-images": "file:../..",
+    "gulp": "^5.0.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

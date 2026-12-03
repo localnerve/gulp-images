@@ -1,0 +1,17 @@
+{
+  "name": "example-vanilla",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runnable @localnerve/gulp-images build with plain node:stream + vinyl — no task runner at all",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@localnerve/gulp-images": "file:../..",
+    "vinyl": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

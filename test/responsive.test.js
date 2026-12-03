@@ -4,44 +4,41 @@
  * gulp-responsive config reference:
  * https://raw.githubusercontent.com/localnerve/gulp-responsive/refs/heads/public-package/README.md
  *
- * These tests create a minimal Gulp src→responsive→dest pipeline using
- * vinyl-source-stream / vinyl-fs so we can test the actual stream behavior.
+ * These tests drive responsive() through node-build-stream (the official
+ * driver) — src() → transform → sink — to test the actual stream behavior.
+ * Gulp compatibility is covered separately in test/compat.gulp.test.js.
  *
  * Copyright (c) 2025 Alex Grant <info@localnerve.com> (https://www.localnerve.com), LocalNerve LLC
  * AGPL-3.0-or-later
  */
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
 import { Writable } from 'node:stream';
-import gulp from 'gulp';
+import { pipeline } from 'node:stream/promises';
+import { src } from 'node-build-stream';
 import { responsive } from '../src/responsive/index.js';
 import { FIXTURES } from './helpers.js';
 
 /**
- * Run a gulp src→responsive stream and collect all output Vinyl files.
+ * Drive files through responsive() via node-build-stream and collect all output files.
  *
  * @param {string} glob - Source glob (relative to fixtures/img)
  * @param {Object} settings - Settings object for responsive()
  * @param {Object} [output] - Optional output metadata object
  * @returns {Promise<import('vinyl')[]>}
  */
-function runResponsive(glob, settings, output) {
-  return new Promise((resolve, reject) => {
-    const files = [];
-    const sink = new Writable({
-      objectMode: true,
-      write(file, _enc, cb) { files.push(file); cb(); }
-    });
-    sink.on('finish', () => resolve(files));
-
-    const stream = gulp
-      .src(path.join(FIXTURES, glob), { encoding: false })
-      .pipe(responsive(settings, output));
-
-    stream.pipe(sink);
-    stream.on('error', reject);
+async function runResponsive(glob, settings, output) {
+  const files = [];
+  const sink = new Writable({
+    objectMode: true,
+    write(file, _enc, cb) { files.push(file); cb(); }
   });
+  await pipeline(
+    src(glob, { cwd: FIXTURES }),
+    responsive(settings, output),
+    sink
+  );
+  return files;
 }
 
 describe('responsive', () => {

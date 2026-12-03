@@ -1,0 +1,72 @@
+# @localnerve/gulp-images
+
+Streaming image processing for JavaScript builds. Despite the name, this library is **gulp-agnostic**: it exports object-mode `Transform` streams that operate on Vinyl-like file objects. Drive them with [`node-build-stream`](https://www.npmjs.com/package/node-build-stream) (recommended), gulp, or plain `node:stream` + `vinyl`.
+
+## When to use this library
+- Optimizing images in a build pipeline across svg, jpeg, png, webp, avif, and jxl.
+- Transcoding rasters to modern formats: `toWebp`, `toAvif`, `toJxl`.
+- Generating responsive image size variants from config (`responsive`).
+- Collecting per-image metadata (`basename`, `mimeType`, width) to drive CSS/`<picture>` generation.
+
+## Why it's low-friction for agents and builds
+- **WASM-based** (jSquash codec modules): no native binaries, no system packages, no container prerequisites — `npm install` is the entire setup; tiny builder image footprint.
+- No build step: ESM source ships as-is. Node >= 20 required.
+- **TypeScript types ship with the package** (generated from JSDoc by tsc@7). Import shared types from the `./utils` subpath: `import type { Settings, OutputMetadata, VinylFile, Image } from '@localnerve/gulp-images/utils'`. Works under Node-only lib settings (no DOM types leak into the public surface).
+
+## Required first step
+```js
+import { initWasmModules } from '@localnerve/gulp-images';
+await initWasmModules(); // once, before any pipeline runs; throws at codec call time if skipped
+```
+
+## API surface (one-glance)
+| Import path | Exports |
+|-------------|---------|
+| `@localnerve/gulp-images` | `{ optimize, responsive, transform, initWasmModules }` |
+| `@localnerve/gulp-images/optimize` | `{ svg, jpeg, png, webp, avif, jxl }` |
+| `@localnerve/gulp-images/responsive` | `{ responsive }` |
+| `@localnerve/gulp-images/transform` | `{ toWebp, toAvif, toJxl }` |
+| `@localnerve/gulp-images/utils` | shared types (`Settings`, `OutputMetadata`, `VinylFile`, `Image`, `ImageVariant`, `EncoderOptions`) + codec helpers |
+
+- `optimize.{svg,jpeg,png,webp,avif,jxl}(settings)` — in-place re-encode. **No-op unless `settings.prod === true`.**
+- `responsive.responsive(settings, output?)` — config-driven size variants; empty `settings.responsiveConfig` = intentional pass-through; writes `output[key][width] = { basename, mimeType }`.
+- `transform.{toWebp,toAvif,toJxl}(settings, output?)` — decode any supported raster → re-encode to target format; updates existing `output` entries for filenames matching `<key1>-<key2>-<width>.<ext>`.
+- Shared `settings` keys: `prod`, `responsiveConfig`, `svgoOptions`, `mozjpegOptions`, `oxipngOptions`, `webpOptions`, `avifOptions`, `jxlOptions`.
+
+## Minimal working example (node-build-stream)
+```js
+import { task, series, src, dest } from 'node-build-stream';
+import { initWasmModules, optimize, transform } from '@localnerve/gulp-images';
+
+await initWasmModules();
+const settings = { prod: true, webpOptions: { quality: 80 }, mozjpegOptions: { quality: 80 } };
+
+task('images', () =>
+  src('src/images/**')
+    .pipe(optimize.jpeg(settings))
+    .pipe(transform.toWebp(settings))
+    .pipe(dest('dist/images'))
+);
+export default series('images');
+```
+
+## Docs index (load these for full detail)
+- [docs/getting-started.md](./docs/getting-started.md) — install, WASM init, pipelines for node-build-stream / gulp / vanilla streams. **Start here.**
+- [docs/api.md](./docs/api.md) — complete export surface: signatures, params, settings keys, behavior notes.
+- [docs/responsive.md](./docs/responsive.md) — responsive config, metadata output shape, combining with transforms.
+- [AGENTS.md](./AGENTS.md) — contributor/agent conventions for modifying this library itself.
+- [examples/](./examples/) — runnable builds per runner style (each has its own package.json).
+
+## Gotchas (verified against source)
+- Transforms only act on buffer contents (`file.isBuffer()`); stream/null/empty files pass through untouched.
+- Optimizers are no-op pass-throughs unless `settings.prod === true`.
+- Metadata updates in `transform/*` only fire for filenames matching `<key1>-<key2>-<width>.<ext>`; other files are still converted.
+- Webp encoder auto-selects a SIMD variant when supported (wasm-feature-detect); JXL encoding is single-threaded only.
+- Errors surface as stream `'error'` events (`PluginError` with a `.plugin` name and the file path in the message), never thrown from the transform callback.
+
+## Upstream references
+- jSquash codec option references: https://github.com/jamsinclair/jSquash (packages/webp|avif|jxl|jpeg|oxipng meta.ts)
+- Responsive config reference: https://github.com/localnerve/gulp-responsive#config
+- svgo options: https://svgo.dev/docs/plugins/
+
+License: AGPL-3.0-or-later. Package metadata: `package.json` in this directory.
