@@ -5,7 +5,7 @@
   "description": "Runnable @localnerve/gulp-images build driven by classic gulp (still fully supported)",
   "type": "module",
   "scripts": {
-    "build": "npx gulp"
+    "build": "gulp"
   },
   "dependencies": {
     "@localnerve/gulp-images": "file:../..",

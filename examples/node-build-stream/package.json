@@ -5,7 +5,7 @@
   "description": "Runnable @localnerve/gulp-images build driven by node-build-stream (the recommended runner)",
   "type": "module",
   "scripts": {
-    "build": "npx nbs"
+    "build": "nbs"
   },
   "dependencies": {
     "@localnerve/gulp-images": "file:../..",
