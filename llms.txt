@@ -62,7 +62,7 @@ export default series('images');
 - Optimizers are no-op pass-throughs unless `settings.prod === true`.
 - Metadata updates in `transform/*` only fire for filenames matching `<key1>-<key2>-<width>.<ext>`; other files are still converted.
 - Webp encoder auto-selects a SIMD variant when supported (wasm-feature-detect); JXL encoding is single-threaded only.
-- Errors surface as `plugin-error` stream errors with the file path, never thrown from the transform callback.
+- Errors surface as stream `'error'` events (`PluginError` with a `.plugin` name and the file path in the message), never thrown from the transform callback.
 
 ## Upstream references
 - jSquash codec option references: https://github.com/jamsinclair/jSquash (packages/webp|avif|jxl|jpeg|oxipng meta.ts)

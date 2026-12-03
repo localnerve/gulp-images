@@ -24,8 +24,8 @@ All `optimize` and `transform` operations rely on WASM codecs that must be initi
 ```js
 import { initWasmModules } from '@localnerve/gulp-images';
 
-await initWasmModules();                        // finds node_modules relative to process.cwd()
-await initWasmModules('/path/to/monorepo/root'); // explicit base path (monorepos)
+await initWasmModules();                        // uses process.cwd(), falling back to the package's own location
+await initWasmModules('/path/to/monorepo/root'); // explicit base path (monorepos, pnpm workspaces)
 ```
 
 This compiles and registers the jSquash decode/encode modules for avif, jpeg, jxl, png (oxipng), and webp — automatically selecting the SIMD webp encoder when your runtime supports it.
@@ -98,25 +98,28 @@ See [../examples/gulp/](../examples/gulp/).
 Any code that produces Vinyl-like objects works:
 
 ```js
-import { Transform } from 'node:stream';
+import { Transform, Readable } from 'node:stream';
 import Vinyl from 'vinyl';
 import fs from 'node:fs/promises';
+import path from 'node:path';
 import { initWasmModules, transform } from '@localnerve/gulp-images';
 
 await initWasmModules();
 
+// Write each output file to disk (a tiny "dest" for runner-less code)
 const toDisk = new Transform({
   objectMode: true,
   transform: (file, enc, next) =>
     fs.writeFile(file.path, file.contents).then(() => next(null, file))
 });
 
+// Build a Vinyl file from disk — the unit these transforms consume and emit
 const input = new Vinyl({
-  cwd: process.cwd(), base: 'src', path: 'src/hero.jpg',
-  contents: await fs.readFile('src/hero.jpg')
+  cwd: process.cwd(), base: 'src', path: path.join('src', 'hero.jpg'),
+  contents: await fs.readFile(path.join('src', 'hero.jpg'))
 });
 
-input
+Readable.from([input])                              // wrap in a readable stream
   .pipe(transform.toWebp({ webpOptions: { quality: 80 } })) // renames to hero.webp
   .pipe(toDisk);
 ```

@@ -1,0 +1,17 @@
+{
+  "name": "example-node-build-stream",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runnable @localnerve/gulp-images build driven by node-build-stream (the recommended runner)",
+  "type": "module",
+  "scripts": {
+    "build": "npx nbs"
+  },
+  "dependencies": {
+    "@localnerve/gulp-images": "file:../..",
+    "node-build-stream": "^1.1.1"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

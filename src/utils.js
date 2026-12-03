@@ -5,9 +5,10 @@
  * AGPL-3.0-or-later
  */
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { Transform } from 'node:stream';
-import PluginError from 'plugin-error';
 import { simd, relaxedSimd } from 'wasm-feature-detect';
 import decodeAvifWasm, { init as initAvifDecode } from '@jsquash/avif/decode.js';
 import encodeAvifWasm, { init as initAvifEncode } from '@jsquash/avif/encode.js';
@@ -19,6 +20,26 @@ import decodePngWasm, { init as initPngDecode } from '@jsquash/png/decode.js';
 import encodePngWasm, { init as initPngEncode } from '@jsquash/oxipng/optimise.js';
 import decodeWebpWasm, { init as initWebpDecode } from '@jsquash/webp/decode.js';
 import encodeWebpWasm, { init as initWebpEncode } from '@jsquash/webp/encode.js';
+
+/**
+ * Minimal local stand-in for the (retired) `plugin-error` package.
+ * Carries the plugin name and a no-color message; stream runners surface it on
+ * the pipeline's 'error' event like any other Error.
+ */
+class PluginError extends Error {
+  /**
+   * @param {string} plugin - The plugin/function that raised the error
+   * @param {string} message - Error message
+   * @param {{ showStack?: boolean }} [options]
+   */
+  constructor(plugin, message, options = {}) {
+    super(message);
+    this.name = 'PluginError';
+    this.plugin = plugin;
+    /** @type {boolean} */
+    this.showStack = Boolean(options.showStack);
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Shared typings for the public surface
@@ -303,11 +324,25 @@ const WASM_PATHS = {
  *
  * @param {string} [wasmBasePath] - Absolute path to the directory that contains
  *   the `node_modules` folder where the @jsquash packages are installed.
- *   Defaults to `process.cwd()`.
+ *   Defaults to `process.cwd()`, falling back to walking up from this package's
+ *   own location (covers symlinked/monorepo installs where cwd's node_modules
+ *   does not contain the @jsquash packages).
  */
-export async function initWasmModules(wasmBasePath = process.cwd()) {
+export async function initWasmModules(wasmBasePath) {
+  let base = wasmBasePath;
+
+  if (!base) {
+    const probe = WASM_PATHS.avifDecode; // any codec path proves the base is right
+    const candidates = [process.cwd()];
+    for (let dir = path.dirname(fileURLToPath(import.meta.url)); ; dir = path.dirname(dir)) {
+      candidates.push(dir);
+      if (dir === '/') { break; }
+    }
+    base = candidates.find(c => existsSync(path.join(c, probe))) ?? process.cwd();
+  }
+
   /** @param {string} rel */
-  const resolve = rel => path.join(wasmBasePath, rel);
+  const resolve = rel => path.join(base, rel);
 
   // Test simd support
   const simdSupport = await Promise.allSettled([simd(), relaxedSimd()]);

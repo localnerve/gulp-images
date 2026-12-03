@@ -37,7 +37,7 @@ Compiles and registers all jSquash WASM codecs. **Must be awaited once before an
 
 | Param | Type | Default | Description |
 |-------|------|---------|-------------|
-| `wasmBasePath` | `string` | `process.cwd()` | Absolute path to the directory containing the `node_modules` where `@jsquash/*` are installed (use for monorepos). |
+| `wasmBasePath` | `string` | auto | Absolute path to the directory containing the `node_modules` where `@jsquash/*` are installed. When omitted, uses `process.cwd()`; if that has no `@jsquash` packages (symlinked/monorepo installs), walks up from the package's own location. |
 
 Detects SIMD support via `wasm-feature-detect` and selects the faster SIMD webp encoder when available. JXL encoding is single-threaded only (upstream jSquash limitation).
 
@@ -108,5 +108,5 @@ Plain filenames are still converted — they just produce no metadata. This is h
 ## Behavior notes
 
 - **Buffer-only**: transforms act only when `file.isBuffer()`. Stream contents pass through unprocessed (see `checkSkip` in [src/utils.js](../src/utils.js)).
-- **Errors** are emitted on the stream as `plugin-error` instances with the file path included — they do not throw out of the transform callback.
+- **Errors** are emitted on the stream as `PluginError` instances (`.name === 'PluginError'`, `.plugin` = the failing function, message includes the file path) — they do not throw out of the transform callback.
 - Optimizers and transforms log per-file action lines to the console (`[HH:MM:SS] plugin: File <relpath> - message`).
