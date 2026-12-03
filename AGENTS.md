@@ -24,10 +24,14 @@ src/
 test/                 # node:test suites + helpers.js (vinylFile/pipeFile) + fixtures/img/*
 examples/             # runnable build examples (node-build-stream, gulp, vanilla)
 docs/                 # getting-started.md, api.md, responsive.md — the full docs
+scripts/typecheck.mjs # per-file tsgo typecheck helper (tsc@7 can't mix -p with file args)
+types/                # GENERATED .d.ts (committed; regenerate with npm run build:types)
+tsconfig.json         # emit config: allowJs+checkJs+strict → types/
+tsconfig.check.json   # same but noEmit (used by `npm run typecheck`)
 llms.txt              # compact agent-facing API summary at the package root
 ```
 
-Package exports (`package.json` `exports`): `.`, `./optimize`, `./responsive`, `./transform`. Published files: `src/`, `docs/`, `examples/`, `AGENTS.md`, `llms.txt` (see `files` in `package.json`) — the docs ship into consumers' `node_modules` so agents working on *other* projects can find them.
+Package exports (`package.json` `exports`): `.`, `./optimize`, `./responsive`, `./transform`, `./utils` — each with a `types` condition pointing into `types/`. Published files: `src/`, `types/`, `docs/`, `examples/`, `AGENTS.md`, `llms.txt` (see `files` in `package.json`) — the docs ship into consumers' `node_modules` so agents working on *other* projects can find them.
 
 ## Conventions (match existing code)
 
@@ -40,6 +44,9 @@ Package exports (`package.json` `exports`): `.`, `./optimize`, `./responsive`, `
 - jSquash codec functions are re-exported from `utils.js`; import them from there, not directly from `@jsquash/*` (keeps the WASM init in one place).
 - Metadata convention: `output[key][width] = { basename, mimeType }`, where `key`/`width` derive from the gulp-responsive filename pattern `<key1>-<key2>-<width>.<ext>`. `responsive` writes it; `transform/*` updates existing entries in place.
 - JSDoc on every exported function (name, params, returns), copyright header on each file (AGPL-3.0-or-later, LocalNerve LLC).
+- **JSDoc types are load-bearing**: `npm run typecheck` runs tsc@7 (tsgo) with `strict` + `checkJs`, and `npm run build:types` emits the published `.d.ts` from these annotations. Use the shared typedefs from `utils.js` — `Settings`, `OutputMetadata`, `VinylFile`, `Image`, `EncoderOptions`, `ImageVariant`. Re-run `build:types` after any JSDoc signature change so committed `types/` stays in sync (it's committed, like node-build-stream does).
+- **Never leak DOM globals or ambient shims into public signatures**: the generated `types/` must reference only node built-ins and this package's own typedefs. jSquash codecs' browser-oriented types are papered over by the thin wrappers in `utils.js` (cast at the wasm boundary) and `src/types.d.ts` (ambient shim — it is NOT emitted, so nothing from it can leak).
+- `src/types.d.ts` holds ambient declarations only (global `EmscriptenWasm` namespace for jSquash's .d.ts files, shims for untyped deps like `@localnerve/gulp-responsive`). Keep it non-module (no top-level imports) and remember per-file typechecks must include it explicitly (the helper does).
 - Style: 2-space indent, single quotes, semicolons, spaces inside block braces (`{ x }`). `eslint.config.js` is authoritative — run `npm run lint` to settle any doubt.
 
 ## Commands
@@ -47,9 +54,12 @@ Package exports (`package.json` `exports`): `.`, `./optimize`, `./responsive`, `
 ```bash
 npm install                      # installs deps incl. gulp+vinyl (dev only)
 npm run lint                     # eslint src/ test/
+npm run typecheck                # strict JSDoc typecheck of src/ (tsc@7/tsgo, no emit)
+npm run build:types              # regenerate committed types/ declarations
 npm run test                     # node --test with coverage, test/*.test.js
-npm run check                    # lint + test — run this before declaring work done
+npm run check                    # lint + typecheck + test — run this before declaring work done
 npm run test:fixture:generate    # regenerate binary fixtures in test/fixtures/img/
+node scripts/typecheck.mjs src/x.js   # typecheck a single file (tsgo can't mix -p with files)
 ```
 
 ## Testing notes
@@ -67,6 +77,7 @@ npm run test:fixture:generate    # regenerate binary fixtures in test/fixtures/i
 - jxl encode is single-threaded only (see `utils.js`); don't "fix" it to use the multithreaded wasm without checking upstream jSquash.
 - The `output` metadata update in `transform/*` only fires for files matching the `<key1>-<key2>-<width>` naming convention — plain filenames are converted but produce no metadata.
 - `responsive` requires a non-empty `settings.responsiveConfig`; an empty object is an intentional pass-through, not an error.
+- Changing a JSDoc signature without running `npm run build:types` leaves committed `types/` stale — the published package would then ship wrong declarations. `check` typechecks but does not regenerate; run `build:types` in the same change.
 
 ## Docs & examples policy
 

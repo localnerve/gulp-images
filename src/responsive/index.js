@@ -19,16 +19,16 @@ import gulpResponsive from '@localnerve/gulp-responsive';
  *
  * When `settings.responsiveConfig` is empty the transform is a no-op pass-through.
  *
- * @param {Object} settings - Build settings
- * @param {Object} settings.responsiveConfig - Config object forwarded to gulp-responsive
- * @param {Object} [output] - Optional object to receive image metadata.
+ * @param {import('../utils.js').Settings} settings - Build settings
+ * @param {import('../utils.js').OutputMetadata} [output] - Optional object to receive image metadata.
  *   Treated the same as `data.images` in the original implementation.
  * @returns {Transform} A Node.js Transform stream in object mode
  */
 export function responsive (settings, output) {
-  const { responsiveConfig } = settings;
+  const { responsiveConfig = {} } = settings;
 
   if (Object.keys(responsiveConfig).length > 0) {
+    /** @type {Record<string, string>} */ // extension → MIME type; unknown extensions yield undefined
     const mimeTypes = {
       '.avif':  'image/avif',
       '.jpg':   'image/jpeg',

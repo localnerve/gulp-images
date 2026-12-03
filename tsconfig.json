@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "types",
+    "strict": true,
+    "target": "es2022",
+    "module": "nodenext",
+    "types": ["node"],
+    "lib": ["es2022", "dom"],
+    "paths": {
+      "meta.js": ["./node_modules/@jsquash/avif/meta.d.ts"]
+    }
+  },
+  "files": [
+    "src/types.d.ts",
+    "src/index.js",
+    "src/utils.js",
+    "src/optimize/index.js",
+    "src/optimize/svg.js",
+    "src/optimize/jpeg.js",
+    "src/optimize/png.js",
+    "src/optimize/webp.js",
+    "src/optimize/avif.js",
+    "src/optimize/jxl.js",
+    "src/responsive/index.js",
+    "src/transform/index.js",
+    "src/transform/toWebp.js",
+    "src/transform/toAvif.js",
+    "src/transform/toJxl.js"
+  ]
+}

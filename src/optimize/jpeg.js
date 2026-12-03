@@ -16,9 +16,7 @@ const pluginName = '@localnerve/optimize-jpeg';
  * mozjpeg options reference:
  * https://github.com/jamsinclair/jSquash/blob/main/packages/jpeg/meta.ts
  *
- * @param {Object} settings - Build settings
- * @param {Object} [settings.mozjpegOptions] - Options forwarded to the mozjpeg encoder
- * @param {boolean} settings.prod - Enable optimization only when true
+ * @param {import('../utils.js').Settings} settings - Build settings
  * @returns {Transform} A Node.js Transform stream in object mode
  */
 export function jpeg (settings) {

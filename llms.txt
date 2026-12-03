@@ -11,6 +11,7 @@ Streaming image processing for JavaScript builds. Despite the name, this library
 ## Why it's low-friction for agents and builds
 - **WASM-based** (jSquash codec modules): no native binaries, no system packages, no container prerequisites — `npm install` is the entire setup; tiny builder image footprint.
 - No build step: ESM source ships as-is. Node >= 20 required.
+- **TypeScript types ship with the package** (generated from JSDoc by tsc@7). Import shared types from the `./utils` subpath: `import type { Settings, OutputMetadata, VinylFile, Image } from '@localnerve/gulp-images/utils'`. Works under Node-only lib settings (no DOM types leak into the public surface).
 
 ## Required first step
 ```js
@@ -19,6 +20,14 @@ await initWasmModules(); // once, before any pipeline runs; throws at codec call
 ```
 
 ## API surface (one-glance)
+| Import path | Exports |
+|-------------|---------|
+| `@localnerve/gulp-images` | `{ optimize, responsive, transform, initWasmModules }` |
+| `@localnerve/gulp-images/optimize` | `{ svg, jpeg, png, webp, avif, jxl }` |
+| `@localnerve/gulp-images/responsive` | `{ responsive }` |
+| `@localnerve/gulp-images/transform` | `{ toWebp, toAvif, toJxl }` |
+| `@localnerve/gulp-images/utils` | shared types (`Settings`, `OutputMetadata`, `VinylFile`, `Image`, `ImageVariant`, `EncoderOptions`) + codec helpers |
+
 - `optimize.{svg,jpeg,png,webp,avif,jxl}(settings)` — in-place re-encode. **No-op unless `settings.prod === true`.**
 - `responsive.responsive(settings, output?)` — config-driven size variants; empty `settings.responsiveConfig` = intentional pass-through; writes `output[key][width] = { basename, mimeType }`.
 - `transform.{toWebp,toAvif,toJxl}(settings, output?)` — decode any supported raster → re-encode to target format; updates existing `output` entries for filenames matching `<key1>-<key2>-<width>.<ext>`.

@@ -16,9 +16,7 @@ const pluginName = '@localnerve/optimize-webp';
  * webp options reference:
  * https://github.com/jamsinclair/jSquash/blob/main/packages/webp/meta.ts
  *
- * @param {Object} settings - Build settings
- * @param {Object} [settings.webpOptions] - Options forwarded to the libwebp encoder
- * @param {boolean} settings.prod - Enable optimization only when true
+ * @param {import('../utils.js').Settings} settings - Build settings
  * @returns {Transform} A Node.js Transform stream in object mode
  */
 export function webp (settings) {

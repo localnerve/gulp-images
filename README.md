@@ -7,6 +7,7 @@
 - 🧬 **WASM-based** — all raster codecs are [jSquash](https://github.com/jamsinclair/jSquash) WASM builds (mozjpeg, oxipng, libavif, libjxl, libwebp). No host packages, no native toolchain, no container prerequisites: `npm install` is the entire setup → very small builder image footprint.
 - 🖼️ **Latest codecs** — optimize *and* transcode **WebP, AVIF, and JXL**, first-class. Sets this apart from most image pipeline libraries.
 - 📐 **Responsive resizing built in** — re-exports [`@localnerve/gulp-responsive`](https://github.com/localnerve/gulp-responsive) (also gulp-agnostic) as a config-driven way to create multiple image sizes from an image stream.
+- 💬 **Typed** — TypeScript declarations for every export are generated from JSDoc and published; shared types (`Settings`, `OutputMetadata`, `VinylFile`) import from `@localnerve/gulp-images/utils`.
 - 🤖 **Agent-friendly** — [llms.txt](./llms.txt), [AGENTS.md](./AGENTS.md), and full [docs/](./docs/) ship with the package, so agents can find everything right in `node_modules`.
 
 ## Installation
@@ -71,7 +72,10 @@ The `output` object ends up shaped like `output[key][width] = { basename, mimeTy
 ## Development
 
 ```bash
-npm install && npm run check   # lint + test (node:test)
+npm install
+npm run check          # lint + typecheck + test (node:test)
+npm run typecheck      # strict JSDoc typecheck of src/ (tsc@7 / tsgo, no emit)
+npm run build:types    # regenerate the published types/ declarations
 ```
 
 ## License

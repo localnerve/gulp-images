@@ -121,6 +121,17 @@ input
   .pipe(toDisk);
 ```
 
+## TypeScript
+
+Type declarations ship with the package (generated from JSDoc). Shared types import from the `./utils` subpath:
+
+```ts
+import type { Settings, OutputMetadata } from '@localnerve/gulp-images/utils';
+
+const settings: Settings = { prod: true, webpOptions: { quality: 80 } };
+const output: OutputMetadata = {};
+```
+
 ## Next steps
 
 - [API reference](./api.md) — every export, parameter, and settings key

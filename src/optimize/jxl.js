@@ -16,9 +16,7 @@ const pluginName = '@localnerve/optimize-jxl';
  * jxl options reference:
  * https://github.com/jamsinclair/jSquash/blob/main/packages/jxl/meta.ts
  *
- * @param {Object} settings - Build settings
- * @param {Object} [settings.jxlOptions] - Options forwarded to the libjxl encoder
- * @param {boolean} settings.prod - Enable optimization only when true
+ * @param {import('../utils.js').Settings} settings - Build settings
  * @returns {Transform} A Node.js Transform stream in object mode
  */
 export function jxl (settings) {

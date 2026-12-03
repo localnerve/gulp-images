@@ -10,6 +10,26 @@ Complete export surface of `@localnerve/gulp-images`. Every function returns an 
 | `@localnerve/gulp-images/optimize` | `{ svg, jpeg, png, webp, avif, jxl }` |
 | `@localnerve/gulp-images/responsive` | `{ responsive }` |
 | `@localnerve/gulp-images/transform` | `{ toWebp, toAvif, toJxl }` |
+| `@localnerve/gulp-images/utils` | Shared types + codec helpers (see [TypeScript types](#typescript-types)) |
+
+## TypeScript types
+
+Declarations for every export are generated from JSDoc by tsc@7 and published in the package's `types/` directory. Each subpath has a `types` condition in `exports`, so TypeScript picks them up automatically.
+
+Shared named types (import from the `./utils` subpath):
+
+```ts
+import type {
+  Settings,          // build settings object (prod, *Options keys, responsiveConfig)
+  OutputMetadata,    // Record<originalName, Record<width, ImageVariant>>
+  VinylFile,         // structural Vinyl-like file object consumed/emitted by transforms
+  Image,             // decoded/encoded image data shape
+  ImageVariant,      // { basename, mimeType }
+  EncoderOptions     // open codec options object
+} from '@localnerve/gulp-images/utils';
+```
+
+The public surface references only Node built-ins and these typedefs — no DOM globals leak, so it works under Node-only `lib` settings.
 
 ## `initWasmModules(wasmBasePath?)`
 

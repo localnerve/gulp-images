@@ -16,9 +16,7 @@ const pluginName = '@localnerve/optimize-png';
  * oxipng options reference:
  * https://github.com/jamsinclair/jSquash/blob/main/packages/oxipng/meta.ts
  *
- * @param {Object} settings - Build settings
- * @param {Object} [settings.oxipngOptions] - Options forwarded to the oxipng optimizer
- * @param {boolean} settings.prod - Enable optimization only when true
+ * @param {import('../utils.js').Settings} settings - Build settings
  * @returns {Transform} A Node.js Transform stream in object mode
  */
 export function png (settings) {
