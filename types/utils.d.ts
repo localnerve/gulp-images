@@ -264,6 +264,8 @@ export declare function passThrough(): Transform;
  *
  * @param {string} [wasmBasePath] - Absolute path to the directory that contains
  *   the `node_modules` folder where the @jsquash packages are installed.
- *   Defaults to `process.cwd()`.
+ *   Defaults to `process.cwd()`, falling back to walking up from this package's
+ *   own location (covers symlinked/monorepo installs where cwd's node_modules
+ *   does not contain the @jsquash packages).
  */
 export declare function initWasmModules(wasmBasePath?: string): Promise<void>;
