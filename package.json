@@ -1,6 +1,6 @@
 {
   "name": "@localnerve/gulp-images",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Reusable gulp image processing transforms: optimize (svg, jpeg, png, avif, jxl), responsive, and transform (toWebp, toAvif, toJxl).",
   "type": "module",
   "scripts": {
@@ -90,21 +90,22 @@
     "@jsquash/oxipng": "^2.3.0",
     "@jsquash/png": "^3.1.1",
     "@jsquash/webp": "^1.5.0",
-    "@localnerve/gulp-responsive": "^9.0.2",
+    "@localnerve/gulp-responsive": "^9.0.3",
     "svgo": "^4.1.0",
     "wasm-feature-detect": "^1.10.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^26.6.11",
-    "eslint": "^10.16.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
     "gulp": "^5.0.1",
-    "node-build-stream": "^1.1.1",
+    "node-build-stream": "^1.1.2",
     "typescript": "^7.0.2",
     "vinyl": "^3.0.1"
   },
   "overrides": {
-    "minimatch": "^11.0.10"
+    "minimatch": "^11.0.13",
+    "css-what": "^8.1.0"
   },
   "funding": [
     {
