@@ -1,6 +1,6 @@
 {
   "name": "example-node-build-stream",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Runnable @localnerve/gulp-images build driven by node-build-stream (the recommended runner)",
   "type": "module",
@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@localnerve/gulp-images": "file:../..",
-    "node-build-stream": "^1.1.1"
+    "node-build-stream": "^1.1.3"
   },
   "engines": {
     "node": ">=24.0.0"
