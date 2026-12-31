@@ -9,14 +9,8 @@
  */
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { initWasmModules } from '../src/utils.js';
 import { toJxl } from '../src/transform/index.js';
 import { vinylFile, pipeFile } from './helpers.js';
-
-// Initialize WASM once for all toAvif tests
-before(async () => {
-  await initWasmModules();
-});
 
 // jxl magic bytes test
 //

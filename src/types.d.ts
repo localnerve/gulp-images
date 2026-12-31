@@ -5,28 +5,9 @@
  * AGPL-3.0-or-later
  *
  * The @jsquash/* packages ship .d.ts files written for the browser: they use DOM
- * types (ImageData, Uint8ClampedArray) and an `EmscriptenWasm` global namespace
- * that is never imported. This shim supplies the one missing namespace so their
- * declarations resolve under a Node-only `types: ["node"]` setup. `dom` is added
- * to tsconfig `types` for the ImageData/typed-array globals they reference.
+ * types such as ImageData, so `dom` is in tsconfig `lib` alongside a Node-only
+ * `types: ["node"]` setup. This file models the untyped dependencies.
  */
-
-/**
- * Emscripten module options referenced by @jsquash init() declarations.
- * jSquash's runtime also accepts a pre-compiled WebAssembly.Module in place of
- * the options object (its .d.ts omits that overload); callers cast accordingly.
- */
-declare namespace EmscriptenWasm {
-  interface ModuleOpts {
-    [key: string]: unknown;
-  }
-  /** Emscripten module instance (opaque to this library). */
-  interface Module {
-    [key: string]: unknown;
-  }
-  /** Factory that instantiates an Emscripten module of the given type. */
-  type ModuleFactory<TModule extends Module = Module> = (options?: ModuleOpts) => Promise<TModule>;
-}
 
 /**
  * @localnerve/gulp-responsive is untyped ESM; model the surface this library uses.

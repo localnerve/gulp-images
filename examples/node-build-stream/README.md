@@ -15,9 +15,8 @@ Output lands in `dist/images/` (responsive variants + WebP transcodes of every r
 
 `build.mjs` mirrors the [quick start](../../README.md#quick-start):
 
-1. `await initWasmModules()` — loads the jSquash WASM codecs (required once).
-2. One shared `settings` object: `prod: true` enables the optimizers, plus per-codec options and a `responsiveConfig` that generates 400/200px variants of the JPEG hero and a 300px variant of the PNG hero.
-3. A single pipeline: `src('*', { cwd: IMAGES_DIR })` → `responsive.responsive(settings, output)` → all six optimizers (each no-ops for non-matching extensions) → `transform.toWebp(settings, output)` → `dest('dist/images')`.
+1. One shared `settings` object: `prod: true` enables the optimizers, plus per-codec options and a `responsiveConfig` that generates 400/200px variants of the JPEG hero and a 300px variant of the PNG hero.
+2. A single pipeline: `src('*', { cwd: IMAGES_DIR })` → `responsive.responsive(settings, output)` → all six optimizers (each no-ops for non-matching extensions) → `transform.toWebp(settings, output)` → `dest('dist/images')`.
 
 ## Notes
 

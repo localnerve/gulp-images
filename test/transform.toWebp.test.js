@@ -9,14 +9,8 @@
  */
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { initWasmModules } from '../src/utils.js';
 import { toWebp } from '../src/transform/index.js';
 import { vinylFile, pipeFile } from './helpers.js';
-
-// Initialize WASM once for all toWebp tests
-before(async () => {
-  await initWasmModules();
-});
 
 // WebP magic bytes: 52 49 46 46 ?? ?? ?? ?? 57 45 42 50
 //                  R  I  F  F                 W  E  B  P

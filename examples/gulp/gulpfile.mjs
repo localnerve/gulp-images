@@ -8,9 +8,7 @@
  */
 import path from 'node:path';
 import gulp from 'gulp';
-import { initWasmModules, optimize, responsive, transform } from '@localnerve/gulp-images';
-
-await initWasmModules(); // required once before any pipeline — loads the WASM codecs
+import { optimize, responsive, transform } from '@localnerve/gulp-images';
 
 // The repo's test fixtures double as sample images; point this at your own
 // image directory in real use (e.g. gulp.src('src/images/**', { encoding: false })).

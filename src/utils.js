@@ -5,21 +5,17 @@
  * AGPL-3.0-or-later
  */
 import path from 'node:path';
-import { existsSync } from 'node:fs';
-import fs from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import { Transform } from 'node:stream';
-import { simd, relaxedSimd } from 'wasm-feature-detect';
-import decodeAvifWasm, { init as initAvifDecode } from '@jsquash/avif/decode.js';
+import decodeAvifWasm from '@jsquash/avif/decode.js';
 import encodeAvifWasm, { init as initAvifEncode } from '@jsquash/avif/encode.js';
-import decodeJpegWasm, { init as initJpegDecode } from '@jsquash/jpeg/decode.js';
-import encodeJpegWasm, { init as initJpegEncode } from '@jsquash/jpeg/encode.js';
-import decodeJxlWasm, { init as initJxlDecode } from '@jsquash/jxl/decode.js';
+import decodeJpegWasm from '@jsquash/jpeg/decode.js';
+import encodeJpegWasm from '@jsquash/jpeg/encode.js';
+import decodeJxlWasm from '@jsquash/jxl/decode.js';
 import encodeJxlWasm, { init as initJxlEncode } from '@jsquash/jxl/encode.js';
-import decodePngWasm, { init as initPngDecode } from '@jsquash/png/decode.js';
+import decodePngWasm from '@jsquash/png/decode.js';
 import encodePngWasm, { init as initPngEncode } from '@jsquash/oxipng/optimise.js';
-import decodeWebpWasm, { init as initWebpDecode } from '@jsquash/webp/decode.js';
-import encodeWebpWasm, { init as initWebpEncode } from '@jsquash/webp/encode.js';
+import decodeWebpWasm from '@jsquash/webp/decode.js';
+import encodeWebpWasm from '@jsquash/webp/encode.js';
 
 /**
  * Minimal local stand-in for the (retired) `plugin-error` package.
@@ -102,6 +98,7 @@ class PluginError extends Error {
  *
  * @typedef {Object} Settings
  * @property {boolean} [prod] - Enable optimizers (default: no-op pass-through)
+ * @property {number} [threads] - Threads for avif, jxl and png encoding (default: one thread). Applies to the whole process; the first value used wins.
  * @property {Record<string, Array<{ width: number } & Record<string, unknown>>>} [responsiveConfig] - Forwarded to gulp-responsive, keyed by original filename
  * @property {EncoderOptions} [svgoOptions] - svgo options for optimize.svg
  * @property {EncoderOptions} [mozjpegOptions] - mozjpeg options (optimize.jpeg, transform decodes)
@@ -116,6 +113,7 @@ class PluginError extends Error {
 // The raw @jsquash signatures are browser-oriented (ImageData | null returns,
 // per-codec option overloads); these wrappers type the surface this library
 // actually uses: Buffer in, ImageData out, open encode options in.
+// jSquash loads each codec's WASM on first use; there is no init step.
 // ---------------------------------------------------------------------------
 
 /**
@@ -165,13 +163,52 @@ export async function decodeWebp(buffer) {
   return decodeWebpWasm(/** @type {ArrayBuffer} */ (buffer));
 }
 
+/** @type {number|undefined} The process-wide thread count, set by the first encode that asks for one */
+let activeThreads;
+
+/**
+ * Wrap a codec's init so its threads start once, on the first encode that asks.
+ *
+ * jSquash can't change a codec's thread count after its threads start, and a
+ * rejected init() drops the running codec. So check for conflicts before calling it.
+ *
+ * @param {(options: { threads: number }) => Promise<void>} init - The codec's init
+ * @returns {(threads?: number) => Promise<void>} Resolves when the codec is ready
+ */
+function threadStarter(init) {
+  /** @type {Promise<void>|undefined} */
+  let started;
+
+  return async threads => {
+    if (threads === undefined) { return; }
+    if (!Number.isInteger(threads) || threads < 1) {
+      throw new TypeError(`settings.threads must be a whole number above 0, got ${threads}`);
+    }
+    activeThreads ??= threads;
+    if (threads !== activeThreads) {
+      throw new Error(`settings.threads is ${threads}, but this process already encodes with ${activeThreads}. Use one value per process.`);
+    }
+    started ??= init({ threads }).catch(error => {
+      started = undefined; // let the next encode try again
+      throw error;
+    });
+    await started;
+  };
+}
+
+const startAvifThreads = threadStarter(initAvifEncode);
+const startJxlThreads = threadStarter(initJxlEncode);
+const startPngThreads = threadStarter(initPngEncode);
+
 /**
  * Encode image data as AVIF.
  * @param {Image} data - Image to encode
  * @param {EncoderOptions} [options] - libavif encoder options
+ * @param {number} [threads] - Thread count, see `Settings.threads`
  * @returns {Promise<ArrayBuffer>} Encoded AVIF bytes
  */
-export async function encodeAvif(data, options) {
+export async function encodeAvif(data, options, threads) {
+  await startAvifThreads(threads);
   // jSquash's avif encode overloads require the options object when present;
   // always pass one (defaults are applied inside the codec).
   return encodeAvifWasm(/** @type {ImageData} */ (data), options ?? {});
@@ -191,9 +228,11 @@ export async function encodeJpeg(data, options) {
  * Encode image data as JXL.
  * @param {Image} data - Image to encode
  * @param {EncoderOptions} [options] - libjxl encoder options
+ * @param {number} [threads] - Thread count, see `Settings.threads`
  * @returns {Promise<ArrayBuffer>} Encoded JXL bytes
  */
-export async function encodeJxl(data, options) {
+export async function encodeJxl(data, options, threads) {
+  await startJxlThreads(threads);
   return encodeJxlWasm(/** @type {ImageData} */ (data), options);
 }
 
@@ -201,9 +240,11 @@ export async function encodeJxl(data, options) {
  * Encode/optimise image data as PNG (oxipng).
  * @param {Image} data - Image to encode
  * @param {EncoderOptions} [options] - oxipng optimiser options
+ * @param {number} [threads] - Thread count, see `Settings.threads`
  * @returns {Promise<ArrayBuffer>} Optimised PNG bytes
  */
-export async function encodePng(data, options) {
+export async function encodePng(data, options, threads) {
+  await startPngThreads(threads);
   return encodePngWasm(/** @type {ImageData} */ (data), options);
 }
 
@@ -299,90 +340,4 @@ export function passThrough() {
     objectMode: true,
     transform: (file, enc, next) => next(null, file)
   });
-}
-
-// ---------------------------------------------------------------------------
-// WASM codec paths relative to a base directory
-// ---------------------------------------------------------------------------
-const WASM_PATHS = {
-  avifDecode: 'node_modules/@jsquash/avif/codec/dec/avif_dec.wasm',
-  avifEncode: 'node_modules/@jsquash/avif/codec/enc/avif_enc.wasm',
-  jpegDecode: 'node_modules/@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm',
-  jpegEncode: 'node_modules/@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm',
-  jxlDecode: 'node_modules/@jsquash/jxl/codec/dec/jxl_dec.wasm',
-  jxlEncode: 'node_modules/@jsquash/jxl/codec/enc/jxl_enc.wasm',
-  pngDecode: 'node_modules/@jsquash/png/codec/pkg/squoosh_png_bg.wasm',
-  pngEncode: 'node_modules/@jsquash/oxipng/codec/pkg/squoosh_oxipng_bg.wasm',
-  webpDecode: 'node_modules/@jsquash/webp/codec/dec/webp_dec.wasm',
-  webpEncode: 'node_modules/@jsquash/webp/codec/enc/webp_enc.wasm',
-  webpEncodeSIMD: 'node_modules/@jsquash/webp/codec/enc/webp_enc_simd.wasm'
-};
-
-/**
- * Initialize all WASM codec modules.
- * Call this once before running any image transforms.
- *
- * @param {string} [wasmBasePath] - Absolute path to the directory that contains
- *   the `node_modules` folder where the @jsquash packages are installed.
- *   Defaults to `process.cwd()`, falling back to walking up from this package's
- *   own location (covers symlinked/monorepo installs where cwd's node_modules
- *   does not contain the @jsquash packages).
- */
-export async function initWasmModules(wasmBasePath) {
-  let base = wasmBasePath;
-
-  if (!base) {
-    const probe = WASM_PATHS.avifDecode; // any codec path proves the base is right
-    const candidates = [process.cwd()];
-    for (let dir = path.dirname(fileURLToPath(import.meta.url)); ; dir = path.dirname(dir)) {
-      candidates.push(dir);
-      if (dir === '/') { break; }
-    }
-    base = candidates.find(c => existsSync(path.join(c, probe))) ?? process.cwd();
-  }
-
-  /** @param {string} rel */
-  const resolve = rel => path.join(base, rel);
-
-  // Test simd support
-  const simdSupport = await Promise.allSettled([simd(), relaxedSimd()]);
-  const hasSimdSupport = simdSupport.some(r => r.status === 'fulfilled' && r.value);
-
-  // jSquash init() accepts a pre-compiled WebAssembly.Module at runtime, but its
-  // .d.ts only declares the options-object overload — cast each module.
-  /** @param {WebAssembly.Module} mod */
-  const asModuleOpts = mod => /** @type {EmscriptenWasm.ModuleOpts} */ (mod);
-
-  const avifDecWasmModule = await WebAssembly.compile(await fs.readFile(resolve(WASM_PATHS.avifDecode)));
-  await initAvifDecode(asModuleOpts(avifDecWasmModule));
-
-  const avifEncWasmModule = await WebAssembly.compile(await fs.readFile(resolve(WASM_PATHS.avifEncode)));
-  await initAvifEncode(asModuleOpts(avifEncWasmModule));
-
-  const jpegDecWasmModule = await WebAssembly.compile(await fs.readFile(resolve(WASM_PATHS.jpegDecode)));
-  await initJpegDecode(asModuleOpts(jpegDecWasmModule));
-
-  const jpegEncWasmModule = await WebAssembly.compile(await fs.readFile(resolve(WASM_PATHS.jpegEncode)));
-  await initJpegEncode(asModuleOpts(jpegEncWasmModule));
-
-  const jxlDecWasmModule = await WebAssembly.compile(await fs.readFile(resolve(WASM_PATHS.jxlDecode)));
-  await initJxlDecode(asModuleOpts(jxlDecWasmModule));
-
-  const jxlPath = WASM_PATHS.jxlEncode; // only single threaded for now
-  const jxlEncWasmModule = await WebAssembly.compile(await fs.readFile(resolve(jxlPath)));
-  await initJxlEncode(asModuleOpts(jxlEncWasmModule));
-
-  const pngDecWasmModule = await WebAssembly.compile(await fs.readFile(resolve(WASM_PATHS.pngDecode)));
-  await initPngDecode(asModuleOpts(pngDecWasmModule));
-
-  const oxipngWasmModule = await WebAssembly.compile(await fs.readFile(resolve(WASM_PATHS.pngEncode)));
-  await initPngEncode(asModuleOpts(oxipngWasmModule));
-
-  const webpDecWasmModule = await WebAssembly.compile(await fs.readFile(resolve(WASM_PATHS.webpDecode)));
-  await initWebpDecode(asModuleOpts(webpDecWasmModule));
-
-  // use SIMD variant if supported (~10 % faster)
-  const webpPath = hasSimdSupport ? WASM_PATHS.webpEncodeSIMD : WASM_PATHS.webpEncode;
-  const webpEncWasmModule = await WebAssembly.compile(await fs.readFile(resolve(webpPath)));
-  await initWebpEncode(asModuleOpts(webpEncWasmModule));
 }

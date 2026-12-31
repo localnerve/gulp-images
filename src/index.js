@@ -4,10 +4,10 @@
  * Copyright (c) 2025 Alex Grant <info@localnerve.com> (https://www.localnerve.com), LocalNerve LLC
  * AGPL-3.0-or-later
  *
- * Re-exports all three functional groups and the shared WASM initializer.
+ * Re-exports all three functional groups. WASM codecs load on first use.
  *
  * Usage:
- *   import { initWasmModules, optimize, responsive, transform } from '@localnerve/gulp-images';
+ *   import { optimize, responsive, transform } from '@localnerve/gulp-images';
  *
  * Or import individual groups directly:
  *   import { svg, jpeg, png, avif, webp, jxl } from '@localnerve/gulp-images/optimize';
@@ -17,4 +17,3 @@
 export * as optimize    from './optimize/index.js';
 export * as responsive  from './responsive/index.js';
 export * as transform   from './transform/index.js';
-export { initWasmModules } from './utils.js';

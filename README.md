@@ -24,9 +24,7 @@ npm install node-build-stream              # optional: zero-dep gulp-compatible 
 ```js
 // build.mjs — with node-build-stream; the same transforms work unchanged in gulp or raw streams
 import { task, series, src, dest } from 'node-build-stream';
-import { initWasmModules, optimize, responsive, transform } from '@localnerve/gulp-images';
-
-await initWasmModules(); // required once before any pipeline — loads the WASM codecs
+import { optimize, responsive, transform } from '@localnerve/gulp-images';
 
 const settings = {
   prod: true,            // optimizers are no-ops unless this is true
@@ -64,7 +62,7 @@ The `output` object ends up shaped like `output[key][width] = { basename, mimeTy
 
 ## Documentation
 
-- [docs/getting-started.md](./docs/getting-started.md) — install, WASM init, full pipelines for node-build-stream / gulp / vanilla streams
+- [docs/getting-started.md](./docs/getting-started.md) — install, full pipelines for node-build-stream / gulp / vanilla streams
 - [docs/api.md](./docs/api.md) — complete export surface: signatures, settings keys, behavior notes
 - [docs/responsive.md](./docs/responsive.md) — responsive config + metadata output
 - [examples/](./examples/) — runnable builds per runner style (each standalone with its own `package.json`)

@@ -20,7 +20,7 @@ const pluginName = '@localnerve/optimize-jxl';
  * @returns {Transform} A Node.js Transform stream in object mode
  */
 export function jxl (settings) {
-  const { prod, jxlOptions } = settings;
+  const { prod, jxlOptions, threads } = settings;
 
   if (prod) {
     return new Transform({
@@ -31,7 +31,7 @@ export function jxl (settings) {
           try {
             const originalLen = file.contents.length;
             const imageData = await decodeJxl(file.contents);
-            file.contents = Buffer.from(await encodeJxl(imageData, jxlOptions));
+            file.contents = Buffer.from(await encodeJxl(imageData, jxlOptions, threads));
             const optimizedLen = file.contents.length;
             const reductionPerc = (((originalLen - optimizedLen) / originalLen) * 100).toFixed(2);
 

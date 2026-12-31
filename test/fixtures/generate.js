@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Generate test fixture image files using sharp (already a transitive dep).
- * Run once: node test/fixtures/generate.js
+ * Generate test fixture image files using sharp and jSquash (jxl).
+ * Run from anywhere in the repo: npm run test:fixture:generate
  *
  * Creates:
  *   test/fixtures/img/sample.svg       — compact SVG (no indentation)
@@ -9,15 +9,21 @@
  *   test/fixtures/img/sample.png       — 200×200 PNG
  *   test/fixtures/img/hero-main-800.jpg — 800px wide JPEG (responsive naming)
  *   test/fixtures/img/hero-main-800.png — 800px wide PNG  (responsive naming)
+ *   test/fixtures/img/sample.avif      — 200×200 AVIF
+ *   test/fixtures/img/sample.webp      — 200×200 WebP
+ *   test/fixtures/img/sample.jxl       — 512×512 JXL of seeded noise
+ *
+ * sample.jxl only changes when @jsquash/jxl does. The other rasters contain text,
+ * so they also vary with sharp's version and your system fonts.
  *
  * Copyright (c) 2025 Alex Grant <info@localnerve.com> (https://www.localnerve.com), LocalNerve LLC
  * AGPL-3.0-or-later
  */
-import sharp from '/Users/agrant/projects/gulp-images/node_modules/sharp/lib/index.js';
+import sharp from 'sharp';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import encodeJxl, { init as initJxlEncode } from '@jsquash/jxl/encode.js';
+import encodeJxl from '@jsquash/jxl/encode.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(__dirname, 'img');
@@ -54,25 +60,33 @@ async function makeImage(width, height, label) {
   return sharp(Buffer.from(svgSrc));
 }
 
+// ── helper: seeded random bytes (mulberry32) ──────────────────────────────────
+// Same seed, same bytes, so regenerating sample.jxl gives an identical file.
+function randomBytes(seed) {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), state | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return (t ^ (t >>> 14)) & 0xff;
+  };
+}
+
 async function generateUnoptimizedJxl() {
   const width = 512;
   const height = 512;
 
   // 1. Generate high-entropy raw data (RGBA)
+  const nextByte = randomBytes(1);
   const data = new Uint8ClampedArray(width * height * 4);
   for (let i = 0; i < data.length; i += 4) {
-    data[i]     = Math.floor(Math.random() * 256); // R
-    data[i + 1] = Math.floor(Math.random() * 256); // G
-    data[i + 2] = Math.floor(Math.random() * 256); // B
+    data[i]     = nextByte(); // R
+    data[i + 1] = nextByte(); // G
+    data[i + 2] = nextByte(); // B
     data[i + 3] = 255;                             // Alpha
   }
 
   const imageData = { data, width, height };
-
-  // Initialize jxl encoder for node usage:
-  const jxlPath = path.join(process.cwd(), 'node_modules/@jsquash/jxl/codec/enc/jxl_enc.wasm');
-  const jxlEncWasmModule = await WebAssembly.compile(await fs.readFile(jxlPath));
-  await initJxlEncode(jxlEncWasmModule);
 
   // effort: 1 = fastest/least efficient encoding
   const jxlBuffer = await encodeJxl(imageData, {

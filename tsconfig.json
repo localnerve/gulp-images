@@ -10,10 +10,7 @@
     "target": "es2022",
     "module": "nodenext",
     "types": ["node"],
-    "lib": ["es2022", "dom"],
-    "paths": {
-      "meta.js": ["./node_modules/@jsquash/avif/meta.d.ts"]
-    }
+    "lib": ["es2022", "dom"]
   },
   "files": [
     "src/types.d.ts",

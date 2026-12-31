@@ -15,7 +15,6 @@ export default [
         // Node.js globals
         process: 'readonly',
         Buffer: 'readonly',
-        WebAssembly: 'readonly',
         URL: 'readonly',
         console: 'readonly',
       }

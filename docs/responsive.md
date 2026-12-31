@@ -5,9 +5,7 @@
 ## Usage
 
 ```js
-import { initWasmModules, responsive } from '@localnerve/gulp-images';
-
-await initWasmModules();
+import { responsive } from '@localnerve/gulp-images';
 
 const settings = {
   responsiveConfig: {

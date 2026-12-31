@@ -16,8 +16,8 @@ Key facts to preserve in any docs/examples you write:
 
 ```
 src/
-  index.js            # top-level: re-exports optimize/responsive/transform + initWasmModules
-  utils.js            # shared: WASM init, jSquash codec re-exports, checkSkip/log/handleError/passThrough
+  index.js            # top-level: re-exports optimize/responsive/transform
+  utils.js            # shared: jSquash codec wrappers, checkSkip/log/handleError/passThrough
   optimize/           # svg (svgo), jpeg (mozjpeg), png (oxipng), webp, avif, jxl — in-place re-encode
   responsive/index.js # wraps @localnerve/gulp-responsive; writes output[key][width] metadata
   transform/          # toWebp / toAvif / toJxl — decode any raster, re-encode to target format
@@ -41,12 +41,12 @@ Package exports (`package.json` `exports`): `.`, `./optimize`, `./responsive`, `
 - **Buffer-only processing**: transforms only act when `file.isBuffer()`. Do not add stream-content handling without changing `checkSkip` semantics deliberately.
 - Optimizers are **no-op pass-throughs unless `settings.prod === true`** (return `passThrough()`). Preserve this contract.
 - Use the shared helpers — `log(owner, file, message)`, `handleError(...)`, `passThrough()` — instead of reimplementing console/error code.
-- jSquash codec functions are re-exported from `utils.js`; import them from there, not directly from `@jsquash/*` (keeps the WASM init in one place).
+- jSquash codec functions are re-exported from `utils.js`; import them from there, not directly from `@jsquash/*` (keeps the typed WASM boundary in one place).
 - Metadata convention: `output[key][width] = { basename, mimeType }`, where `key`/`width` derive from the gulp-responsive filename pattern `<key1>-<key2>-<width>.<ext>`. `responsive` writes it; `transform/*` updates existing entries in place.
 - JSDoc on every exported function (name, params, returns), copyright header on each file (AGPL-3.0-or-later, LocalNerve LLC).
 - **JSDoc types are load-bearing**: `npm run typecheck` runs tsc@7 (tsgo) with `strict` + `checkJs`, and `npm run build:types` emits the published `.d.ts` from these annotations. Use the shared typedefs from `utils.js` — `Settings`, `OutputMetadata`, `VinylFile`, `Image`, `EncoderOptions`, `ImageVariant`. Re-run `build:types` after any JSDoc signature change so committed `types/` stays in sync (it's committed, like node-build-stream does).
 - **Never leak DOM globals or ambient shims into public signatures**: the generated `types/` must reference only node built-ins and this package's own typedefs. jSquash codecs' browser-oriented types are papered over by the thin wrappers in `utils.js` (cast at the wasm boundary) and `src/types.d.ts` (ambient shim — it is NOT emitted, so nothing from it can leak).
-- `src/types.d.ts` holds ambient declarations only (global `EmscriptenWasm` namespace for jSquash's .d.ts files, shims for untyped deps like `@localnerve/gulp-responsive`). Keep it non-module (no top-level imports) and remember per-file typechecks must include it explicitly (the helper does).
+- `src/types.d.ts` holds ambient declarations only (shims for untyped deps like `@localnerve/gulp-responsive`). Keep it non-module (no top-level imports) and remember per-file typechecks must include it explicitly (the helper does).
 - Style: 2-space indent, single quotes, semicolons, spaces inside block braces (`{ x }`). `eslint.config.js` is authoritative — run `npm run lint` to settle any doubt.
 
 ## Commands
@@ -65,16 +65,15 @@ node scripts/typecheck.mjs src/x.js   # typecheck a single file (tsgo can't mix 
 ## Testing notes
 
 - Framework is `node:test` (`node --test`). Test files are `test/<group>.<topic>.test.js`.
-- **Always `await initWasmModules()` before any codec-touching test** — see existing suites for the top-level pattern.
+- Codecs load their own WASM on first use; tests need no setup for it.
 - Build test inputs with `vinylFile(name)` from `test/helpers.js` (reads `test/fixtures/img/`) and run one file through a transform with `pipeFile(transform, file)`.
 - Fixtures are committed binary files; don't edit them by hand — regenerate with the fixture script if missing/corrupt.
 - Tests assert on `file.contents` / `file.extname` / metadata objects, not on console output.
 
 ## Gotchas
 
-- Forgetting `initWasmModules()` throws at codec call time, not import time.
-- `wasm-feature-detect` SIMD check runs inside `initWasmModules`; the webp encoder silently falls back to non-SIMD when unsupported — expected, not a bug.
-- jxl encode is single-threaded only (see `utils.js`); don't "fix" it to use the multithreaded wasm without checking upstream jSquash.
+- There is no WASM init step. `initWasmModules()` was removed in 2.0; don't reintroduce path-based `.wasm` loading.
+- `settings.threads` turns on threaded avif/jxl/png encoding. The count is process-wide: jSquash can't resize a running pool, and a rejected `init()` drops the running codec, so `utils.js` checks for conflicts first. Keep each threaded test configuration in its own test file (`node --test` runs each file in its own process).
 - The `output` metadata update in `transform/*` only fires for files matching the `<key1>-<key2>-<width>` naming convention — plain filenames are converted but produce no metadata.
 - `responsive` requires a non-empty `settings.responsiveConfig`; an empty object is an intentional pass-through, not an error.
 - Changing a JSDoc signature without running `npm run build:types` leaves committed `types/` stale — the published package would then ship wrong declarations. `check` typechecks but does not regenerate; run `build:types` in the same change.

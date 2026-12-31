@@ -69,6 +69,10 @@ export type Settings = {
      */
     prod?: boolean;
     /**
+     * - Threads for avif, jxl and png encoding (default: one thread). Applies to the whole process; the first value used wins.
+     */
+    threads?: number;
+    /**
      * - Forwarded to gulp-responsive, keyed by original filename
      */
     responsiveConfig?: Record<string, Array<{
@@ -151,6 +155,7 @@ export type Settings = {
  *
  * @typedef {Object} Settings
  * @property {boolean} [prod] - Enable optimizers (default: no-op pass-through)
+ * @property {number} [threads] - Threads for avif, jxl and png encoding (default: one thread). Applies to the whole process; the first value used wins.
  * @property {Record<string, Array<{ width: number } & Record<string, unknown>>>} [responsiveConfig] - Forwarded to gulp-responsive, keyed by original filename
  * @property {EncoderOptions} [svgoOptions] - svgo options for optimize.svg
  * @property {EncoderOptions} [mozjpegOptions] - mozjpeg options (optimize.jpeg, transform decodes)
@@ -193,9 +198,10 @@ export declare function decodeWebp(buffer: Buffer | ArrayBuffer): Promise<Image>
  * Encode image data as AVIF.
  * @param {Image} data - Image to encode
  * @param {EncoderOptions} [options] - libavif encoder options
+ * @param {number} [threads] - Thread count, see `Settings.threads`
  * @returns {Promise<ArrayBuffer>} Encoded AVIF bytes
  */
-export declare function encodeAvif(data: Image, options?: EncoderOptions): Promise<ArrayBuffer>;
+export declare function encodeAvif(data: Image, options?: EncoderOptions, threads?: number): Promise<ArrayBuffer>;
 /**
  * Encode image data as JPEG (mozjpeg).
  * @param {Image} data - Image to encode
@@ -207,16 +213,18 @@ export declare function encodeJpeg(data: Image, options?: EncoderOptions): Promi
  * Encode image data as JXL.
  * @param {Image} data - Image to encode
  * @param {EncoderOptions} [options] - libjxl encoder options
+ * @param {number} [threads] - Thread count, see `Settings.threads`
  * @returns {Promise<ArrayBuffer>} Encoded JXL bytes
  */
-export declare function encodeJxl(data: Image, options?: EncoderOptions): Promise<ArrayBuffer>;
+export declare function encodeJxl(data: Image, options?: EncoderOptions, threads?: number): Promise<ArrayBuffer>;
 /**
  * Encode/optimise image data as PNG (oxipng).
  * @param {Image} data - Image to encode
  * @param {EncoderOptions} [options] - oxipng optimiser options
+ * @param {number} [threads] - Thread count, see `Settings.threads`
  * @returns {Promise<ArrayBuffer>} Optimised PNG bytes
  */
-export declare function encodePng(data: Image, options?: EncoderOptions): Promise<ArrayBuffer>;
+export declare function encodePng(data: Image, options?: EncoderOptions, threads?: number): Promise<ArrayBuffer>;
 /**
  * Encode image data as WebP.
  * @param {Image} data - Image to encode
@@ -258,14 +266,3 @@ export declare function handleError(owner: string, file: VinylFile, next: (error
  * @returns {Transform}
  */
 export declare function passThrough(): Transform;
-/**
- * Initialize all WASM codec modules.
- * Call this once before running any image transforms.
- *
- * @param {string} [wasmBasePath] - Absolute path to the directory that contains
- *   the `node_modules` folder where the @jsquash packages are installed.
- *   Defaults to `process.cwd()`, falling back to walking up from this package's
- *   own location (covers symlinked/monorepo installs where cwd's node_modules
- *   does not contain the @jsquash packages).
- */
-export declare function initWasmModules(wasmBasePath?: string): Promise<void>;
