@@ -129,7 +129,7 @@ const output: OutputMetadata = {};
 - Expect different `.jxl` output at the same `jxlOptions`. libjxl moved from a 2022 build to v0.13.0, and `quality` below 30 uses its new scale. Check any quality settings you tuned.
 - `responsive` now resizes with WASM instead of sharp, so nothing native is installed. Check these if you use it:
   - Effects such as `blur`, `sharpen` and `grayscale`, `crop` strategies, and GIF, TIFF or SVG input are gone. Unsupported options throw. See the [supported options](./responsive.md#options).
-  - Colors change. 1.x stretched the contrast of every resized image by mistake. 2.0 keeps the source's colors.
+  - Colors change if you're coming from a version before 1.0.5. Those stretched the contrast of every resized image by mistake. 2.0 keeps the source's colors.
   - PNG variants are lossless. 1.x reduced them to a palette of up to 256 colors, so photos saved as PNG get larger.
   - Resizing is slower than native sharp.
 - Rotated photos now come out upright. If you turned them yourself afterwards, remove that step.
