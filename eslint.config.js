@@ -16,6 +16,7 @@ export default [
         process: 'readonly',
         Buffer: 'readonly',
         URL: 'readonly',
+        ImageData: 'readonly',
         console: 'readonly',
       }
     },

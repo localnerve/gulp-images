@@ -127,6 +127,12 @@ const output: OutputMetadata = {};
 - Use Node.js 22.24 or later.
 - Delete the `initWasmModules` import and every call to it. This includes calls with a base path: codecs now resolve from their own packages, in monorepo and symlinked installs too.
 - Expect different `.jxl` output at the same `jxlOptions`. libjxl moved from a 2022 build to v0.13.0, and `quality` below 30 uses its new scale. Check any quality settings you tuned.
+- `responsive` now resizes with WASM instead of sharp, so nothing native is installed. Check these if you use it:
+  - Effects such as `blur`, `sharpen` and `grayscale`, `crop` strategies, and GIF, TIFF or SVG input are gone. Unsupported options throw. See the [supported options](./responsive.md#options).
+  - Colors change. 1.x stretched the contrast of every resized image by mistake. 2.0 keeps the source's colors.
+  - PNG variants are lossless. 1.x reduced them to a palette of up to 256 colors, so photos saved as PNG get larger.
+  - Resizing is slower than native sharp.
+- Rotated photos now come out upright. If you turned them yourself afterwards, remove that step.
 - Bundling your build script into one file? Keep `@jsquash/*` external so the codecs can find their `.wasm` files.
 
 ## Next steps

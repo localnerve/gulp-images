@@ -53,6 +53,8 @@ export default series('images');
 
 ## Gotchas (verified against source)
 - Transforms only act on buffer contents (`file.isBuffer()`); stream/null/empty files pass through untouched.
+- `responsiveConfig` options: `width`, `height`, `format`, `quality`, `progressive`, `rename`, `withoutEnlargement`, `skipOnEnlargement`, `kernel`. Anything else throws. Input: jpg, png, webp, avif, jxl.
+- Decoding turns rotated photos upright. EXIF data and color profiles are not kept.
 - Optimizers are no-op pass-throughs unless `settings.prod === true`.
 - Metadata updates in `transform/*` only fire for filenames matching `<key1>-<key2>-<width>.<ext>`; other files are still converted.
 - No init step: codecs load their WASM on first use. `initWasmModules()` existed in 1.x and was removed in 2.0. Encoding uses one thread unless `settings.threads` is set (avif, jxl, png only; one value per process, a different later value is a stream error).
@@ -60,7 +62,6 @@ export default series('images');
 
 ## Upstream references
 - jSquash codec option references: https://github.com/jamsinclair/jSquash (packages/webp|avif|jxl|jpeg|oxipng meta.ts)
-- Responsive config reference: https://github.com/localnerve/gulp-responsive#config
 - svgo options: https://svgo.dev/docs/plugins/
 
 License: AGPL-3.0-or-later. Package metadata: `package.json` in this directory.

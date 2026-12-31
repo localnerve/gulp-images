@@ -21,7 +21,7 @@ const pluginName = '@localnerve/to-jxl';
  *
  * Converted files have their extension replaced with `.jxl`.  When the
  * filename follows the `<key>-<sub>-<width>` naming convention used by
- * gulp-responsive output AND `output` is provided, the transform also
+ * `responsive` output AND `output` is provided, the transform also
  * updates `output[key][width]` with the new basename and mimeType—mirroring
  * the `data.images` updates in the original implementation.
  *

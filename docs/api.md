@@ -25,6 +25,8 @@ import type {
   VinylFile,         // structural Vinyl-like file object consumed/emitted by transforms
   Image,             // decoded/encoded image data shape
   ImageVariant,      // { basename, mimeType }
+  ResponsiveUnit,    // one responsiveConfig variant
+  RenameParts,       // object form of ResponsiveUnit.rename
   EncoderOptions     // open codec options object
 } from '@localnerve/gulp-images/utils';
 ```
@@ -33,7 +35,7 @@ The public surface references only Node built-ins and these typedefs — no DOM 
 
 ## `settings.threads`
 
-Number of threads for avif, jxl and png (oxipng) encoding, in both `optimize` and `transform`. Leave it out for one thread. JPEG and WebP encoding, and all decoding, always use one thread.
+Number of threads for avif, jxl and png (oxipng) encoding, in `optimize`, `transform` and `responsive`. Leave it out for one thread. JPEG and WebP encoding, and all decoding, always use one thread.
 
 ```js
 import { availableParallelism } from 'node:os';
@@ -67,11 +69,12 @@ All also read `settings.prod` (`boolean`) — the activation switch.
 
 ## `responsive.responsive(settings, output?)`
 
-Re-exports the transform from [`@localnerve/gulp-responsive`](https://github.com/localnerve/gulp-responsive) (also gulp-agnostic). Generates resized variants of each input image according to config; files matching no config entry pass through unchanged.
+Generates resized variants of each input image with [@jsquash/resize](https://github.com/jamsinclair/jSquash). Files matching no config entry pass through unchanged. Throws a `TypeError` for unsupported options.
 
 | Param | Type | Description |
 |-------|------|-------------|
-| `settings.responsiveConfig` | `object` | Forwarded directly to gulp-responsive. **An empty object makes this a no-op pass-through** (intentional, not an error). Reference: [gulp-responsive config](https://github.com/localnerve/gulp-responsive/blob/public-package/README.md#config). |
+| `settings.responsiveConfig` | `object \| array` | Variants keyed by filename or glob. **An empty object makes this a no-op pass-through** (intentional, not an error). Options: [responsive.md](./responsive.md#options). |
+| `settings.threads` | `number?` | See [`settings.threads`](#settingsthreads). |
 | `output` | `object?` | Optional metadata sink — see below. |
 
 ### Metadata output shape
@@ -100,7 +103,7 @@ Decodes the input raster and re-encodes it as the target format, replacing the f
 
 ### Metadata integration with `responsive`
 
-If the input filename follows the gulp-responsive convention `<key1>-<key2>-<width>.<ext>` **and** `output` was provided, transforms update the entry that `responsive` wrote (in place):
+If the input filename follows the convention `<key1>-<key2>-<width>.<ext>` **and** `output` was provided, transforms update the entry that `responsive` wrote (in place):
 
 ```js
 output[key][width].basename = 'file.webp';
@@ -112,6 +115,8 @@ Plain filenames are still converted — they just produce no metadata. This is h
 ## Behavior notes
 
 - **No init step**: each jSquash codec loads its WASM on first use, using SIMD builds where available. Encoding uses one thread unless you set [`settings.threads`](#settingsthreads).
+- **Rotation is applied**: photos with an EXIF orientation (or AVIF rotation) come out upright, with the pixels turned.
+- **Metadata is dropped**: re-encoded files don't keep EXIF data or color profiles. Convert wide-gamut images, such as Display P3 photos, to sRGB first, or their colors can shift.
 - **Buffer-only**: transforms act only when `file.isBuffer()`. Stream contents pass through unprocessed (see `checkSkip` in [src/utils.js](../src/utils.js)).
 - **Errors** are emitted on the stream as `PluginError` instances (`.name === 'PluginError'`, `.plugin` = the failing function, message includes the file path) — they do not throw out of the transform callback.
 - Optimizers and transforms log per-file action lines to the console (`[HH:MM:SS] plugin: File <relpath> - message`).

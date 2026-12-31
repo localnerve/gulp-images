@@ -63,6 +63,68 @@ export type Image = {
     height: number;
 };
 export type EncoderOptions = Record<string, unknown>;
+export type RenameParts = {
+    /**
+     * - Directory
+     */
+    dirname?: string;
+    /**
+     * - Text before the basename
+     */
+    prefix?: string;
+    /**
+     * - Filename without extension
+     */
+    basename?: string;
+    /**
+     * - Text after the basename
+     */
+    suffix?: string;
+    /**
+     * - Extension including the leading dot
+     */
+    extname?: string;
+};
+export type ResponsiveUnit = {
+    /**
+     * - Pixels, or a percentage such as '50%'
+     */
+    width?: number | string;
+    /**
+     * - Pixels or a percentage. With `width` too, the image is cropped to fit.
+     */
+    height?: number | string;
+    /**
+     * - Error if the variant is larger than the source (default: true)
+     */
+    withoutEnlargement?: boolean;
+    /**
+     * - Skip such a variant instead of raising an error (default: false)
+     */
+    skipOnEnlargement?: boolean;
+    /**
+     * - New name
+     */
+    rename?: string | RenameParts | ((parts: Required<Omit<RenameParts, 'prefix' | 'suffix'>> & {
+        origin: string;
+    }) => string | RenameParts);
+    /**
+     * - jpeg, png, webp, avif or jxl (default: from the filename)
+     */
+    format?: string | string[];
+    /**
+     * - 0 to 100, for every format except png (default: 80)
+     */
+    quality?: number;
+    /**
+     * - Progressive JPEG (default: true)
+     */
+    progressive?: boolean;
+    /**
+     * - lanczos3, mitchell, cubic or linear (default: lanczos3)
+     */
+    kernel?: string;
+};
 export type Settings = {
     /**
      * - Enable optimizers (default: no-op pass-through)
@@ -73,11 +135,11 @@ export type Settings = {
      */
     threads?: number;
     /**
-     * - Forwarded to gulp-responsive, keyed by original filename
+     * - Variants to generate, keyed by filename or glob
      */
-    responsiveConfig?: Record<string, Array<{
-        width: number;
-    } & Record<string, unknown>>>;
+    responsiveConfig?: Record<string, ResponsiveUnit | ResponsiveUnit[]> | Array<ResponsiveUnit & {
+        name: string;
+    }>;
     /**
      * - svgo options for optimize.svg
      */
@@ -149,6 +211,30 @@ export type Settings = {
  * @typedef {Record<string, unknown>} EncoderOptions
  */
 /**
+ * Parts of a path relative to its base, for `ResponsiveUnit.rename`.
+ *
+ * @typedef {Object} RenameParts
+ * @property {string} [dirname] - Directory
+ * @property {string} [prefix] - Text before the basename
+ * @property {string} [basename] - Filename without extension
+ * @property {string} [suffix] - Text after the basename
+ * @property {string} [extname] - Extension including the leading dot
+ */
+/**
+ * One responsive variant.
+ *
+ * @typedef {Object} ResponsiveUnit
+ * @property {number|string} [width] - Pixels, or a percentage such as '50%'
+ * @property {number|string} [height] - Pixels or a percentage. With `width` too, the image is cropped to fit.
+ * @property {boolean} [withoutEnlargement] - Error if the variant is larger than the source (default: true)
+ * @property {boolean} [skipOnEnlargement] - Skip such a variant instead of raising an error (default: false)
+ * @property {string|RenameParts|((parts: Required<Omit<RenameParts, 'prefix'|'suffix'>> & { origin: string }) => string|RenameParts)} [rename] - New name
+ * @property {string|string[]} [format] - jpeg, png, webp, avif or jxl (default: from the filename)
+ * @property {number} [quality] - 0 to 100, for every format except png (default: 80)
+ * @property {boolean} [progressive] - Progressive JPEG (default: true)
+ * @property {string} [kernel] - lanczos3, mitchell, cubic or linear (default: lanczos3)
+ */
+/**
  * Build settings accepted by every optimize/transform/responsive function.
  * Pass a single shared settings object to the whole pipeline; each function
  * reads only the keys it uses.
@@ -156,7 +242,7 @@ export type Settings = {
  * @typedef {Object} Settings
  * @property {boolean} [prod] - Enable optimizers (default: no-op pass-through)
  * @property {number} [threads] - Threads for avif, jxl and png encoding (default: one thread). Applies to the whole process; the first value used wins.
- * @property {Record<string, Array<{ width: number } & Record<string, unknown>>>} [responsiveConfig] - Forwarded to gulp-responsive, keyed by original filename
+ * @property {Record<string, ResponsiveUnit|ResponsiveUnit[]>|Array<ResponsiveUnit & { name: string }>} [responsiveConfig] - Variants to generate, keyed by filename or glob
  * @property {EncoderOptions} [svgoOptions] - svgo options for optimize.svg
  * @property {EncoderOptions} [mozjpegOptions] - mozjpeg options (optimize.jpeg, transform decodes)
  * @property {EncoderOptions} [oxipngOptions] - oxipng options for optimize.png

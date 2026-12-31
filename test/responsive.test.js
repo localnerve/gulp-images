@@ -1,8 +1,7 @@
 /**
  * Tests for responsive — @localnerve/gulp-images
  *
- * gulp-responsive config reference:
- * https://raw.githubusercontent.com/localnerve/gulp-responsive/refs/heads/public-package/README.md
+ * Config options are covered in responsive.config.test.js.
  *
  * These tests drive responsive() through node-build-stream (the official
  * driver) — src() → transform → sink — to test the actual stream behavior.

@@ -16,6 +16,7 @@ import decodePngWasm from '@jsquash/png/decode.js';
 import encodePngWasm, { init as initPngEncode } from '@jsquash/oxipng/optimise.js';
 import decodeWebpWasm from '@jsquash/webp/decode.js';
 import encodeWebpWasm from '@jsquash/webp/encode.js';
+import { applyOrientation, avifOrientation, jpegOrientation, pngOrientation, webpOrientation } from './orientation.js';
 
 /**
  * Minimal local stand-in for the (retired) `plugin-error` package.
@@ -92,6 +93,32 @@ class PluginError extends Error {
  */
 
 /**
+ * Parts of a path relative to its base, for `ResponsiveUnit.rename`.
+ *
+ * @typedef {Object} RenameParts
+ * @property {string} [dirname] - Directory
+ * @property {string} [prefix] - Text before the basename
+ * @property {string} [basename] - Filename without extension
+ * @property {string} [suffix] - Text after the basename
+ * @property {string} [extname] - Extension including the leading dot
+ */
+
+/**
+ * One responsive variant.
+ *
+ * @typedef {Object} ResponsiveUnit
+ * @property {number|string} [width] - Pixels, or a percentage such as '50%'
+ * @property {number|string} [height] - Pixels or a percentage. With `width` too, the image is cropped to fit.
+ * @property {boolean} [withoutEnlargement] - Error if the variant is larger than the source (default: true)
+ * @property {boolean} [skipOnEnlargement] - Skip such a variant instead of raising an error (default: false)
+ * @property {string|RenameParts|((parts: Required<Omit<RenameParts, 'prefix'|'suffix'>> & { origin: string }) => string|RenameParts)} [rename] - New name
+ * @property {string|string[]} [format] - jpeg, png, webp, avif or jxl (default: from the filename)
+ * @property {number} [quality] - 0 to 100, for every format except png (default: 80)
+ * @property {boolean} [progressive] - Progressive JPEG (default: true)
+ * @property {string} [kernel] - lanczos3, mitchell, cubic or linear (default: lanczos3)
+ */
+
+/**
  * Build settings accepted by every optimize/transform/responsive function.
  * Pass a single shared settings object to the whole pipeline; each function
  * reads only the keys it uses.
@@ -99,7 +126,7 @@ class PluginError extends Error {
  * @typedef {Object} Settings
  * @property {boolean} [prod] - Enable optimizers (default: no-op pass-through)
  * @property {number} [threads] - Threads for avif, jxl and png encoding (default: one thread). Applies to the whole process; the first value used wins.
- * @property {Record<string, Array<{ width: number } & Record<string, unknown>>>} [responsiveConfig] - Forwarded to gulp-responsive, keyed by original filename
+ * @property {Record<string, ResponsiveUnit|ResponsiveUnit[]>|Array<ResponsiveUnit & { name: string }>} [responsiveConfig] - Variants to generate, keyed by filename or glob
  * @property {EncoderOptions} [svgoOptions] - svgo options for optimize.svg
  * @property {EncoderOptions} [mozjpegOptions] - mozjpeg options (optimize.jpeg, transform decodes)
  * @property {EncoderOptions} [oxipngOptions] - oxipng options for optimize.png
@@ -114,6 +141,7 @@ class PluginError extends Error {
 // per-codec option overloads); these wrappers type the surface this library
 // actually uses: Buffer in, ImageData out, open encode options in.
 // jSquash loads each codec's WASM on first use; there is no init step.
+// Decoded images are always upright: any rotation in the file is applied.
 // ---------------------------------------------------------------------------
 
 /**
@@ -124,7 +152,7 @@ class PluginError extends Error {
 export async function decodeAvif(buffer) {
   const data = await decodeAvifWasm(/** @type {ArrayBuffer} */ (buffer));
   if (!data) { throw new Error('avif decode failed: codec returned no image data'); }
-  return data;
+  return applyOrientation(data, avifOrientation(buffer));
 }
 
 /**
@@ -133,7 +161,7 @@ export async function decodeAvif(buffer) {
  * @returns {Promise<Image>} Decoded image
  */
 export async function decodeJpeg(buffer) {
-  return decodeJpegWasm(/** @type {ArrayBuffer} */ (buffer));
+  return applyOrientation(await decodeJpegWasm(/** @type {ArrayBuffer} */ (buffer)), jpegOrientation(buffer));
 }
 
 /**
@@ -151,7 +179,7 @@ export async function decodeJxl(buffer) {
  * @returns {Promise<Image>} Decoded image
  */
 export async function decodePng(buffer) {
-  return decodePngWasm(/** @type {ArrayBuffer} */ (buffer));
+  return applyOrientation(await decodePngWasm(/** @type {ArrayBuffer} */ (buffer)), pngOrientation(buffer));
 }
 
 /**
@@ -160,7 +188,7 @@ export async function decodePng(buffer) {
  * @returns {Promise<Image>} Decoded image
  */
 export async function decodeWebp(buffer) {
-  return decodeWebpWasm(/** @type {ArrayBuffer} */ (buffer));
+  return applyOrientation(await decodeWebpWasm(/** @type {ArrayBuffer} */ (buffer)), webpOrientation(buffer));
 }
 
 /** @type {number|undefined} The process-wide thread count, set by the first encode that asks for one */
