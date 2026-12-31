@@ -13,9 +13,11 @@
  */
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { src } from 'node-build-stream';
+import sharp from 'sharp';
 import { responsive } from '../src/responsive/index.js';
 import { FIXTURES } from './helpers.js';
 
@@ -80,6 +82,17 @@ describe('responsive', () => {
 
     it('emits the expected number of resized files', () => {
       assert.equal(outputFiles.length, 2, 'should produce 2 variants');
+    });
+
+    it('keeps the colors of the source', async () => {
+      const means = async image => (await sharp(image).stats()).channels.map(channel => channel.mean);
+      const expected = await means(path.join(FIXTURES, 'hero-main-800.jpg'));
+      for (const f of outputFiles) {
+        const actual = await means(f.contents);
+        actual.forEach((mean, i) => assert.ok(
+          Math.abs(mean - expected[i]) < 3, `${f.basename} channel ${i}: ${mean.toFixed(1)}, source ${expected[i].toFixed(1)}`
+        ));
+      }
     });
 
     it('variants have .jpg extension', () => {
