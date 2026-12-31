@@ -58,14 +58,16 @@ In-place re-encoding with the appropriate codec. Each optimizer:
 
 | Export | Handles | Codec | Settings key for codec options |
 |--------|---------|-------|--------------------------------|
-| `svg(settings)` | `.svg` | [svgo](https://github.com/svg/svgo) | `svgoOptions` — [svgo plugins](https://svgo.dev/docs/plugins/) |
-| `jpeg(settings)` | `.jpg`, `.jpeg` | mozjpeg ([@jsquash/jpeg](https://github.com/jamsinclair/jSquash)) | `mozjpegOptions` — [reference](https://github.com/jamsinclair/jSquash/blob/main/packages/jpeg/meta.ts) |
-| `png(settings)` | `.png` | oxipng ([@jsquash/oxipng](https://github.com/jamsinclair/jSquash)) | `oxipngOptions` — [reference](https://github.com/jamsinclair/jSquash/blob/main/packages/oxipng/meta.ts) |
-| `webp(settings)` | `.webp` | libwebp ([@jsquash/webp](https://github.com/jamsinclair/jSquash)) | `webpOptions` — [reference](https://github.com/jamsinclair/jSquash/blob/main/packages/webp/meta.ts) |
-| `avif(settings)` | `.avif` | libavif ([@jsquash/avif](https://github.com/jamsinclair/jSquash)) | `avifOptions` — [reference](https://github.com/jamsinclair/jSquash/blob/main/packages/avif/meta.ts) |
-| `jxl(settings)` | `.jxl` | libjxl ([@jsquash/jxl](https://github.com/jamsinclair/jSquash)) | `jxlOptions` — [reference](https://github.com/jamsinclair/jSquash/blob/main/packages/jxl/meta.ts) |
+| `svg(settings)` | `.svg` | [svgo](https://github.com/svg/svgo) | [`svgoOptions`](./codec-options.md#svgooptions) |
+| `jpeg(settings)` | `.jpg`, `.jpeg` | mozjpeg ([@jsquash/jpeg](https://github.com/jamsinclair/jSquash)) | [`mozjpegOptions`](./codec-options.md#mozjpegoptions) |
+| `png(settings)` | `.png` | oxipng ([@jsquash/oxipng](https://github.com/jamsinclair/jSquash)) | [`oxipngOptions`](./codec-options.md#oxipngoptions) |
+| `webp(settings)` | `.webp` | libwebp ([@jsquash/webp](https://github.com/jamsinclair/jSquash)) | [`webpOptions`](./codec-options.md#webpoptions) |
+| `avif(settings)` | `.avif` | libavif ([@jsquash/avif](https://github.com/jamsinclair/jSquash)) | [`avifOptions`](./codec-options.md#avifoptions) |
+| `jxl(settings)` | `.jxl` | libjxl ([@jsquash/jxl](https://github.com/jamsinclair/jSquash)) | [`jxlOptions`](./codec-options.md#jxloptions) |
 
 All also read `settings.prod` (`boolean`) — the activation switch.
+
+Every option, default and range is in **[codec-options.md](./codec-options.md)**, with links to the jSquash source.
 
 ## `responsive.responsive(settings, output?)`
 
@@ -97,9 +99,9 @@ Decodes the input raster and re-encodes it as the target format, replacing the f
 
 | Export | Accepts | Produces | Settings key for encoder options |
 |--------|---------|----------|----------------------------------|
-| `toWebp(settings, output?)` | `.avif`, `.jpg`, `.jpeg`, `.jxl`, `.png` | `.webp` | `webpOptions` — [reference](https://github.com/jamsinclair/jSquash/blob/main/packages/webp/meta.ts) |
-| `toAvif(settings, output?)` | `.jpg`, `.jpeg`, `.png`, `.webp`, `.jxl` | `.avif` | `avifOptions` — [reference](https://github.com/jamsinclair/jSquash/blob/main/packages/avif/meta.ts) |
-| `toJxl(settings, output?)` | `.avif`, `.jpg`, `.jpeg`, `.png`, `.webp` | `.jxl` | `jxlOptions` — [reference](https://github.com/jamsinclair/jSquash/blob/main/packages/jxl/meta.ts) |
+| `toWebp(settings, output?)` | `.avif`, `.jpg`, `.jpeg`, `.jxl`, `.png` | `.webp` | [`webpOptions`](./codec-options.md#webpoptions) |
+| `toAvif(settings, output?)` | `.jpg`, `.jpeg`, `.png`, `.webp`, `.jxl` | `.avif` | [`avifOptions`](./codec-options.md#avifoptions) |
+| `toJxl(settings, output?)` | `.avif`, `.jpg`, `.jpeg`, `.png`, `.webp` | `.jxl` | [`jxlOptions`](./codec-options.md#jxloptions) |
 
 ### Metadata integration with `responsive`
 
