@@ -8,7 +8,9 @@
 npm install @localnerve/gulp-images
 ```
 
-Requires Node.js ≥ 20. **No system dependencies** — every raster codec is a [jSquash](https://github.com/jamsinclair/jSquash) WASM module, so `npm install` is the entire setup (no native toolchain, no container prerequisites).
+Requires Node.js ≥ 22.24. **No system dependencies** — every raster codec is a [jSquash](https://github.com/jamsinclair/jSquash) WASM module, so `npm install` is the entire setup (no native toolchain, no container prerequisites).
+
+If `npm audit` reports `css-select`, `css-what` or `domutils`, add the [recommended overrides](./dependency-overrides.md) to your project.
 
 Optionally pair with a runner:
 
@@ -122,6 +124,7 @@ const output: OutputMetadata = {};
 
 2.0 moves to the jSquash majors that load their own WASM, so `initWasmModules()` is gone.
 
+- Use Node.js 22.24 or later.
 - Delete the `initWasmModules` import and every call to it. This includes calls with a base path: codecs now resolve from their own packages, in monorepo and symlinked installs too.
 - Expect different `.jxl` output at the same `jxlOptions`. libjxl moved from a 2022 build to v0.13.0, and `quality` below 30 uses its new scale. Check any quality settings you tuned.
 - Bundling your build script into one file? Keep `@jsquash/*` external so the codecs can find their `.wasm` files.

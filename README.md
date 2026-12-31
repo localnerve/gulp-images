@@ -15,7 +15,7 @@
 ## Installation
 
 ```bash
-npm install @localnerve/gulp-images        # Node >= 20, zero system dependencies
+npm install @localnerve/gulp-images        # Node >= 22.24, zero system dependencies
 npm install node-build-stream              # optional: zero-dep gulp-compatible runner (Node >= 24)
 ```
 
@@ -65,6 +65,7 @@ The `output` object ends up shaped like `output[key][width] = { basename, mimeTy
 - [docs/getting-started.md](./docs/getting-started.md) — install, full pipelines for node-build-stream / gulp / vanilla streams
 - [docs/api.md](./docs/api.md) — complete export surface: signatures, settings keys, behavior notes
 - [docs/responsive.md](./docs/responsive.md) — responsive config + metadata output
+- [docs/dependency-overrides.md](./docs/dependency-overrides.md) — recommended overrides that clear svgo's `npm audit` warnings
 - [examples/](./examples/) — runnable builds per runner style (each standalone with its own `package.json`)
 - [llms.txt](./llms.txt) — compact API summary for AI agents
 - [AGENTS.md](./AGENTS.md) — conventions for contributors and coding agents

@@ -10,7 +10,7 @@ Streaming image processing for JavaScript builds. Despite the name, this library
 
 ## Why it's low-friction for agents and builds
 - **WASM-based** (jSquash codec modules): no native binaries, no system packages, no container prerequisites — `npm install` is the entire setup; tiny builder image footprint.
-- No build step: ESM source ships as-is. Node >= 20 required.
+- No build step: ESM source ships as-is. Node >= 22.24 required.
 - **TypeScript types ship with the package** (generated from JSDoc by tsc@7). Import shared types from the `./utils` subpath: `import type { Settings, OutputMetadata, VinylFile, Image } from '@localnerve/gulp-images/utils'`. Works under Node-only lib settings (no DOM types leak into the public surface).
 
 ## API surface (one-glance)
@@ -47,6 +47,7 @@ export default series('images');
 - [docs/getting-started.md](./docs/getting-started.md) — install, upgrading from 1.x, pipelines for node-build-stream / gulp / vanilla streams. **Start here.**
 - [docs/api.md](./docs/api.md) — complete export surface: signatures, params, settings keys, behavior notes.
 - [docs/responsive.md](./docs/responsive.md) — responsive config, metadata output shape, combining with transforms.
+- [docs/dependency-overrides.md](./docs/dependency-overrides.md) — root `package.json` overrides that clear svgo's `npm audit` warnings.
 - [AGENTS.md](./AGENTS.md) — contributor/agent conventions for modifying this library itself.
 - [examples/](./examples/) — runnable builds per runner style (each has its own package.json).
 

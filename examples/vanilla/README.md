@@ -6,7 +6,7 @@ The most direct proof that `@localnerve/gulp-images` is **gulp-agnostic**: no gu
 
 ```bash
 npm install
-npm run build        # = node build.mjs (Node >= 20)
+npm run build        # = node build.mjs (Node >= 22.24)
 ```
 
 Output lands in `dist/images/`, and the collected `output[key][width]` metadata is printed at the end.

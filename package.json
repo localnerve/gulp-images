@@ -90,7 +90,7 @@
     "@jsquash/oxipng": "^3.0.0",
     "@jsquash/png": "^4.0.0",
     "@jsquash/webp": "^2.0.0",
-    "@localnerve/gulp-responsive": "^9.0.4",
+    "@localnerve/gulp-responsive": "^10.0.0",
     "svgo": "^4.1.0"
   },
   "devDependencies": {
@@ -104,7 +104,8 @@
     "vinyl": "^3.0.1"
   },
   "overrides": {
-    "minimatch": "^11.0.28",
+    "minimatch": "^11.0.31",
+    "css-select": "^7.0.0",
     "css-what": "^8.1.0",
     "domutils": "^4.1.2"
   },
@@ -119,6 +120,6 @@
     }
   ],
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.24.0"
   }
 }
