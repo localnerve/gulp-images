@@ -50,6 +50,8 @@ task('images', () =>
 export default series('images');
 ```
 
+The `*Options` keys go to the encoders. [Codec options](./docs/codec-options.md) lists them all.
+
 The `output` object ends up shaped like `output[key][width] = { basename, mimeType }` — use it to generate `<picture>`/`srcset` markup or CSS straight from the images. See [docs/responsive.md](./docs/responsive.md).
 
 ## The three groups
@@ -64,6 +66,7 @@ The `output` object ends up shaped like `output[key][width] = { basename, mimeTy
 
 - [docs/getting-started.md](./docs/getting-started.md) — install, full pipelines for node-build-stream / gulp / vanilla streams
 - [docs/api.md](./docs/api.md) — complete export surface: signatures, settings keys, behavior notes
+- [docs/codec-options.md](./docs/codec-options.md) — every encoder option for JPEG, PNG, WebP, AVIF, JXL and SVG, with defaults, ranges and links to the [jSquash](https://github.com/jamsinclair/jSquash) source
 - [docs/responsive.md](./docs/responsive.md) — responsive config + metadata output
 - [docs/dependency-overrides.md](./docs/dependency-overrides.md) — recommended overrides that clear svgo's `npm audit` warnings
 - [examples/](./examples/) — runnable builds per runner style (each standalone with its own `package.json`)

@@ -6,7 +6,7 @@
  */
 import { Transform } from 'node:stream';
 /**
- * Gulp Transform that losslessly re-encodes JPEG files using mozjpeg (via @jsquash/jpeg).
+ * Gulp Transform that re-encodes JPEG files using mozjpeg, which is lossy (via @jsquash/jpeg).
  * When `settings.prod` is false, files pass through unchanged.
  *
  * mozjpeg options reference:

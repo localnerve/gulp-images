@@ -24,7 +24,7 @@ src/
   transform/          # toWebp / toAvif / toJxl — decode any raster, re-encode to target format
 test/                 # node:test suites + helpers.js (vinylFile/pipeFile) + fixtures/img/*
 examples/             # runnable build examples (node-build-stream, gulp, vanilla)
-docs/                 # getting-started.md, api.md, responsive.md, dependency-overrides.md — the full docs
+docs/                 # getting-started.md, api.md, responsive.md, codec-options.md, dependency-overrides.md — the full docs
 scripts/typecheck.mjs # per-file tsgo typecheck helper (tsc@7 can't mix -p with file args)
 types/                # GENERATED .d.ts (committed; regenerate with npm run build:types)
 tsconfig.json         # emit config: allowJs+checkJs+strict → types/
@@ -83,6 +83,6 @@ node scripts/typecheck.mjs src/x.js   # typecheck a single file (tsgo can't mix 
 ## Docs & examples policy
 
 - The README is a **short summary** (~80 lines): it leads with gulp-agnostic streams, WASM/clean install, webp+avif+jxl support, and responsive resizing in that order, then links out. Do not grow it back into a full reference — put detail in `docs/`.
-- Doc roles: `docs/getting-started.md` (setup + pipelines), `docs/api.md` (single-load API reference), `docs/responsive.md` (config + metadata), `docs/dependency-overrides.md` (audit overrides for consumers; keep its versions in step with `overrides` in `package.json`). Keep them consistent with the code; when an API changes, update all three **and** `llms.txt` in the same change.
+- Doc roles: `docs/getting-started.md` (setup + pipelines), `docs/api.md` (single-load API reference), `docs/responsive.md` (config + metadata), `docs/codec-options.md` (every encoder option; a test compares its names and defaults with the installed `@jsquash` packages, so update it when they change), `docs/dependency-overrides.md` (audit overrides for consumers; keep its versions in step with `overrides` in `package.json`). Keep them consistent with the code; when an API changes, update all three **and** `llms.txt` in the same change.
 - `llms.txt` is the first thing coding agents see when they discover this package inside another project's `node_modules/@localnerve/gulp-images/`. Keep it self-contained (one-glance API + gotchas + doc links) and current with `docs/api.md`.
 - Examples in `examples/` must be runnable as written from their own directory (`npm install && npm run build`; own `package.json`, deps via `"file:../.."`) and prefer `node-build-stream` over gulp. Gulp examples stay available but secondary. They read `test/fixtures/img/` as sample images by reference — don't commit new binaries for them. Note: nbs `src()` drops glob hits outside its `cwd` (use `{ cwd }` + a plain pattern), and node:fs globs don't descend into symlinked directories.

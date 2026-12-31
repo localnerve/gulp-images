@@ -137,6 +137,7 @@ const output: OutputMetadata = {};
 
 ## Next steps
 
+- [Codec options](./codec-options.md) — tune quality, size and speed for each format
 - [API reference](./api.md) — every export, parameter, and settings key
 - [Responsive images](./responsive.md) — size generation + metadata output
 - [../examples/](../examples/) — runnable builds for each runner style

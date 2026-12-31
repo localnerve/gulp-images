@@ -87,7 +87,7 @@ class PluginError extends Error {
 
 /**
  * jSquash encode options. Kept as an open object: each codec's option set is
- * defined by its upstream meta.ts (see docs/api.md for references).
+ * defined upstream. See docs/codec-options.md for every option and default.
  *
  * @typedef {Record<string, unknown>} EncoderOptions
  */
@@ -128,7 +128,7 @@ class PluginError extends Error {
  * @property {number} [threads] - Threads for avif, jxl and png encoding (default: one thread). Applies to the whole process; the first value used wins.
  * @property {Record<string, ResponsiveUnit|ResponsiveUnit[]>|Array<ResponsiveUnit & { name: string }>} [responsiveConfig] - Variants to generate, keyed by filename or glob
  * @property {EncoderOptions} [svgoOptions] - svgo options for optimize.svg
- * @property {EncoderOptions} [mozjpegOptions] - mozjpeg options (optimize.jpeg, transform decodes)
+ * @property {EncoderOptions} [mozjpegOptions] - mozjpeg options for optimize.jpeg
  * @property {EncoderOptions} [oxipngOptions] - oxipng options for optimize.png
  * @property {EncoderOptions} [webpOptions] - libwebp options (optimize.webp, transform.toWebp)
  * @property {EncoderOptions} [avifOptions] - libavif options (optimize.avif, transform.toAvif)
