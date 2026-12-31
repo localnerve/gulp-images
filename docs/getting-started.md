@@ -8,7 +8,9 @@
 npm install @localnerve/gulp-images
 ```
 
-Requires Node.js ≥ 20. **No system dependencies** — every raster codec is a [jSquash](https://github.com/jamsinclair/jSquash) WASM module, so `npm install` is the entire setup (no native toolchain, no container prerequisites).
+Requires Node.js ≥ 22.24. **No system dependencies** — every raster codec is a [jSquash](https://github.com/jamsinclair/jSquash) WASM module, so `npm install` is the entire setup (no native toolchain, no container prerequisites).
+
+If `npm audit` reports `css-select`, `css-what` or `domutils`, add the [recommended overrides](./dependency-overrides.md) to your project.
 
 Optionally pair with a runner:
 
@@ -17,29 +19,16 @@ npm install node-build-stream   # zero-dep gulp-compatible runner (Node >= 24)
 # or: npm install gulp          # classic gulp also works
 ```
 
-## 1. Initialize the WASM codecs (required)
+## Build a pipeline
 
-All `optimize` and `transform` operations rely on WASM codecs that must be initialized **once, before any pipeline runs**. If you skip this step, codec calls throw at call time (not import time).
-
-```js
-import { initWasmModules } from '@localnerve/gulp-images';
-
-await initWasmModules();                        // uses process.cwd(), falling back to the package's own location
-await initWasmModules('/path/to/monorepo/root'); // explicit base path (monorepos, pnpm workspaces)
-```
-
-This compiles and registers the jSquash decode/encode modules for avif, jpeg, jxl, png (oxipng), and webp — automatically selecting the SIMD webp encoder when your runtime supports it.
-
-## 2. Build a pipeline
+There is no initialization step: each codec loads its WASM the first time it is used. To encode avif, jxl and png with several threads, set [`threads`](./api.md#settingsthreads) in your settings.
 
 ### With `node-build-stream` (recommended)
 
 ```js
 // build.mjs
 import { task, series, src, dest } from 'node-build-stream';
-import { initWasmModules, optimize, responsive, transform } from '@localnerve/gulp-images';
-
-await initWasmModules();
+import { optimize, responsive, transform } from '@localnerve/gulp-images';
 
 const settings = {
   prod: true,
@@ -78,9 +67,7 @@ Same transforms, different I/O layer:
 
 ```js
 import gulp from 'gulp';
-import { initWasmModules, optimize, transform } from '@localnerve/gulp-images';
-
-await initWasmModules();
+import { optimize, transform } from '@localnerve/gulp-images';
 
 const settings = { prod: true, webpOptions: { quality: 80 } };
 
@@ -102,9 +89,7 @@ import { Transform, Readable } from 'node:stream';
 import Vinyl from 'vinyl';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { initWasmModules, transform } from '@localnerve/gulp-images';
-
-await initWasmModules();
+import { transform } from '@localnerve/gulp-images';
 
 // Write each output file to disk (a tiny "dest" for runner-less code)
 const toDisk = new Transform({
@@ -134,6 +119,21 @@ import type { Settings, OutputMetadata } from '@localnerve/gulp-images/utils';
 const settings: Settings = { prod: true, webpOptions: { quality: 80 } };
 const output: OutputMetadata = {};
 ```
+
+## Upgrading from 1.x
+
+2.0 moves to the jSquash majors that load their own WASM, so `initWasmModules()` is gone.
+
+- Use Node.js 22.24 or later.
+- Delete the `initWasmModules` import and every call to it. This includes calls with a base path: codecs now resolve from their own packages, in monorepo and symlinked installs too.
+- Expect different `.jxl` output at the same `jxlOptions`. libjxl moved from a 2022 build to v0.13.0, and `quality` below 30 uses its new scale. Check any quality settings you tuned.
+- `responsive` now resizes with WASM instead of sharp, so nothing native is installed. Check these if you use it:
+  - Effects such as `blur`, `sharpen` and `grayscale`, `crop` strategies, and GIF, TIFF or SVG input are gone. Unsupported options throw. See the [supported options](./responsive.md#options).
+  - Colors change if you're coming from a version before 1.0.5. Those stretched the contrast of every resized image by mistake. 2.0 keeps the source's colors.
+  - PNG variants are lossless. 1.x reduced them to a palette of up to 256 colors, so photos saved as PNG get larger.
+  - Resizing is slower than native sharp.
+- Rotated photos now come out upright. If you turned them yourself afterwards, remove that step.
+- Bundling your build script into one file? Keep `@jsquash/*` external so the codecs can find their `.wasm` files.
 
 ## Next steps
 

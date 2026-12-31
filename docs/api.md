@@ -6,7 +6,7 @@ Complete export surface of `@localnerve/gulp-images`. Every function returns an 
 
 | Import path | Exports |
 |-------------|---------|
-| `@localnerve/gulp-images` | `{ optimize, responsive, transform, initWasmModules }` |
+| `@localnerve/gulp-images` | `{ optimize, responsive, transform }` |
 | `@localnerve/gulp-images/optimize` | `{ svg, jpeg, png, webp, avif, jxl }` |
 | `@localnerve/gulp-images/responsive` | `{ responsive }` |
 | `@localnerve/gulp-images/transform` | `{ toWebp, toAvif, toJxl }` |
@@ -25,21 +25,27 @@ import type {
   VinylFile,         // structural Vinyl-like file object consumed/emitted by transforms
   Image,             // decoded/encoded image data shape
   ImageVariant,      // { basename, mimeType }
+  ResponsiveUnit,    // one responsiveConfig variant
+  RenameParts,       // object form of ResponsiveUnit.rename
   EncoderOptions     // open codec options object
 } from '@localnerve/gulp-images/utils';
 ```
 
 The public surface references only Node built-ins and these typedefs — no DOM globals leak, so it works under Node-only `lib` settings.
 
-## `initWasmModules(wasmBasePath?)`
+## `settings.threads`
 
-Compiles and registers all jSquash WASM codecs. **Must be awaited once before any `optimize`/`transform` call** — skipping it throws at codec call time, not import time.
+Number of threads for avif, jxl and png (oxipng) encoding, in `optimize`, `transform` and `responsive`. Leave it out for one thread. JPEG and WebP encoding, and all decoding, always use one thread.
 
-| Param | Type | Default | Description |
-|-------|------|---------|-------------|
-| `wasmBasePath` | `string` | auto | Absolute path to the directory containing the `node_modules` where `@jsquash/*` are installed. When omitted, uses `process.cwd()`; if that has no `@jsquash` packages (symlinked/monorepo installs), walks up from the package's own location. |
+```js
+import { availableParallelism } from 'node:os';
 
-Detects SIMD support via `wasm-feature-detect` and selects the faster SIMD webp encoder when available. JXL encoding is single-threaded only (upstream jSquash limitation).
+const settings = { prod: true, threads: Math.min(availableParallelism(), 8) };
+```
+
+- **One value per process.** Threads start on the first encode that asks for them and can't be resized. A different value later is a stream error. Pipelines that leave `threads` out use whatever is already running.
+- Encoded bytes can differ from a single-threaded encode, so pick one setting if you compare or cache by hash.
+- Speedup depends on image size and codec. Measure with your own images.
 
 ## `optimize` group
 
@@ -63,11 +69,12 @@ All also read `settings.prod` (`boolean`) — the activation switch.
 
 ## `responsive.responsive(settings, output?)`
 
-Re-exports the transform from [`@localnerve/gulp-responsive`](https://github.com/localnerve/gulp-responsive) (also gulp-agnostic). Generates resized variants of each input image according to config; files matching no config entry pass through unchanged.
+Generates resized variants of each input image with [@jsquash/resize](https://github.com/jamsinclair/jSquash). Files matching no config entry pass through unchanged. Throws a `TypeError` for unsupported options.
 
 | Param | Type | Description |
 |-------|------|-------------|
-| `settings.responsiveConfig` | `object` | Forwarded directly to gulp-responsive. **An empty object makes this a no-op pass-through** (intentional, not an error). Reference: [gulp-responsive config](https://github.com/localnerve/gulp-responsive/blob/public-package/README.md#config). |
+| `settings.responsiveConfig` | `object \| array` | Variants keyed by filename or glob. **An empty object makes this a no-op pass-through** (intentional, not an error). Options: [responsive.md](./responsive.md#options). |
+| `settings.threads` | `number?` | See [`settings.threads`](#settingsthreads). |
 | `output` | `object?` | Optional metadata sink — see below. |
 
 ### Metadata output shape
@@ -96,7 +103,7 @@ Decodes the input raster and re-encodes it as the target format, replacing the f
 
 ### Metadata integration with `responsive`
 
-If the input filename follows the gulp-responsive convention `<key1>-<key2>-<width>.<ext>` **and** `output` was provided, transforms update the entry that `responsive` wrote (in place):
+If the input filename follows the convention `<key1>-<key2>-<width>.<ext>` **and** `output` was provided, transforms update the entry that `responsive` wrote (in place):
 
 ```js
 output[key][width].basename = 'file.webp';
@@ -107,6 +114,9 @@ Plain filenames are still converted — they just produce no metadata. This is h
 
 ## Behavior notes
 
+- **No init step**: each jSquash codec loads its WASM on first use, using SIMD builds where available. Encoding uses one thread unless you set [`settings.threads`](#settingsthreads).
+- **Rotation is applied**: photos with an EXIF orientation (or AVIF rotation) come out upright, with the pixels turned.
+- **Metadata is dropped**: re-encoded files don't keep EXIF data or color profiles. Convert wide-gamut images, such as Display P3 photos, to sRGB first, or their colors can shift.
 - **Buffer-only**: transforms act only when `file.isBuffer()`. Stream contents pass through unprocessed (see `checkSkip` in [src/utils.js](../src/utils.js)).
 - **Errors** are emitted on the stream as `PluginError` instances (`.name === 'PluginError'`, `.plugin` = the failing function, message includes the file path) — they do not throw out of the transform callback.
 - Optimizers and transforms log per-file action lines to the console (`[HH:MM:SS] plugin: File <relpath> - message`).

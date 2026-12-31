@@ -12,14 +12,8 @@
  */
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { initWasmModules } from '../src/utils.js';
 import { avif, jpeg, jxl, png, webp } from '../src/optimize/index.js';
 import { vinylFile, pipeFile } from './helpers.js';
-
-// WASM modules are shared — initialize once for all raster tests
-before(async () => {
-  await initWasmModules();
-});
 
 // ── JPEG ─────────────────────────────────────────────────────────────────────
 describe('optimize/jpeg', () => {

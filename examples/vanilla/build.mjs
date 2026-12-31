@@ -15,9 +15,7 @@ import { Readable, Transform } from 'node:stream';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import Vinyl from 'vinyl';
-import { initWasmModules, optimize, responsive, transform } from '@localnerve/gulp-images';
-
-await initWasmModules(); // required once before any pipeline — loads the WASM codecs
+import { optimize, responsive, transform } from '@localnerve/gulp-images';
 
 const settings = {
   prod: true,            // optimizers are no-ops unless this is true

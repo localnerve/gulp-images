@@ -20,7 +20,7 @@ const pluginName = '@localnerve/optimize-avif';
  * @returns {Transform} A Node.js Transform stream in object mode
  */
 export function avif (settings) {
-  const { prod, avifOptions } = settings;
+  const { prod, avifOptions, threads } = settings;
 
   if (prod) {
     return new Transform({
@@ -31,7 +31,7 @@ export function avif (settings) {
           try {
             const originalLen = file.contents.length;
             const imageData = await decodeAvif(file.contents);
-            file.contents = Buffer.from(await encodeAvif(imageData, avifOptions));
+            file.contents = Buffer.from(await encodeAvif(imageData, avifOptions, threads));
             const optimizedLen = file.contents.length;
             const reductionPerc = (((originalLen - optimizedLen) / originalLen) * 100).toFixed(2);
 

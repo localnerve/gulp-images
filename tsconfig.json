@@ -10,15 +10,13 @@
     "target": "es2022",
     "module": "nodenext",
     "types": ["node"],
-    "lib": ["es2022", "dom"],
-    "paths": {
-      "meta.js": ["./node_modules/@jsquash/avif/meta.d.ts"]
-    }
+    "lib": ["es2022", "dom"]
   },
   "files": [
     "src/types.d.ts",
     "src/index.js",
     "src/utils.js",
+    "src/orientation.js",
     "src/optimize/index.js",
     "src/optimize/svg.js",
     "src/optimize/jpeg.js",
@@ -27,6 +25,7 @@
     "src/optimize/avif.js",
     "src/optimize/jxl.js",
     "src/responsive/index.js",
+    "src/responsive/config.js",
     "src/transform/index.js",
     "src/transform/toWebp.js",
     "src/transform/toAvif.js",

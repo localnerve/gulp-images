@@ -42,7 +42,7 @@ const files = args.map((a) => {
 const tmpConfig = path.join(tmpDir, `typecheck-${process.pid}.json`);
 // tsgo resolves `files` (and any relative `extends`) against the config's own
 // directory, so prefix workspace-relative paths to reach up from tmp/.
-// src/types.d.ts is ambient (EmscriptenWasm shim + untyped-module shims); the
+// src/types.d.ts is ambient (untyped-module shims); the
 // base config's `files` list is overridden here, so re-include it explicitly.
 fs.writeFileSync(tmpConfig, JSON.stringify({
   extends: '../tsconfig.check.json',

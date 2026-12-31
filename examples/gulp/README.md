@@ -15,9 +15,8 @@ Output lands in `dist/images/`: responsive variants of the hero JPEG plus WebP t
 
 `gulpfile.mjs` is the minimum viable pipeline:
 
-1. `await initWasmModules()` at the top level (required once before any pipeline).
-2. One shared `settings` object: `prod: true`, mozjpeg/webp options, and a `responsiveConfig` for 400/200px hero variants.
-3. `gulp.src('*', { cwd: IMAGES_DIR, encoding: false })` → `responsive.responsive(settings, output)` → `optimize.jpeg(settings)` → `transform.toWebp(settings, output)` → `gulp.dest('dist/images')`.
+1. One shared `settings` object: `prod: true`, mozjpeg/webp options, and a `responsiveConfig` for 400/200px hero variants.
+2. `gulp.src('*', { cwd: IMAGES_DIR, encoding: false })` → `responsive.responsive(settings, output)` → `optimize.jpeg(settings)` → `transform.toWebp(settings, output)` → `gulp.dest('dist/images')`.
 
 ## Notes
 

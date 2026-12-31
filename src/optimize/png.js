@@ -20,7 +20,7 @@ const pluginName = '@localnerve/optimize-png';
  * @returns {Transform} A Node.js Transform stream in object mode
  */
 export function png (settings) {
-  const { prod, oxipngOptions } = settings;
+  const { prod, oxipngOptions, threads } = settings;
 
   if (prod) {
     return new Transform({
@@ -31,7 +31,7 @@ export function png (settings) {
           try {
             const originalLen = file.contents.length;
             const imageData = await decodePng(file.contents);
-            file.contents = Buffer.from(await encodePng(imageData, oxipngOptions));
+            file.contents = Buffer.from(await encodePng(imageData, oxipngOptions, threads));
             const optimizedLen = file.contents.length;
             const reductionPerc = (((originalLen - optimizedLen) / originalLen) * 100).toFixed(2);
 

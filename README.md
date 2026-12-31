@@ -8,14 +8,14 @@
 
 - 🧬 **WASM-based** — all raster codecs are [jSquash](https://github.com/jamsinclair/jSquash) WASM builds (mozjpeg, oxipng, libavif, libjxl, libwebp). No host packages, no native toolchain, no container prerequisites: `npm install` is the entire setup → very small builder image footprint.
 - 🖼️ **Latest codecs** — optimize *and* transcode **WebP, AVIF, and JXL**, first-class. Sets this apart from most image pipeline libraries.
-- 📐 **Responsive resizing built in** — re-exports [`@localnerve/gulp-responsive`](https://github.com/localnerve/gulp-responsive) (also gulp-agnostic) as a config-driven way to create multiple image sizes from an image stream.
+- 📐 **Responsive resizing built in** — create multiple image sizes from one image stream with a simple config. Resizing is WASM too, so nothing in the install is native.
 - 💬 **Typed** — TypeScript declarations for every export are generated from JSDoc and published; shared types (`Settings`, `OutputMetadata`, `VinylFile`) import from `@localnerve/gulp-images/utils`.
 - 🤖 **Agent-friendly** — [llms.txt](./llms.txt), [AGENTS.md](./AGENTS.md), and full [docs/](./docs/) ship with the package, so agents can find everything right in `node_modules`.
 
 ## Installation
 
 ```bash
-npm install @localnerve/gulp-images        # Node >= 20, zero system dependencies
+npm install @localnerve/gulp-images        # Node >= 22.24, zero system dependencies
 npm install node-build-stream              # optional: zero-dep gulp-compatible runner (Node >= 24)
 ```
 
@@ -24,9 +24,7 @@ npm install node-build-stream              # optional: zero-dep gulp-compatible 
 ```js
 // build.mjs — with node-build-stream; the same transforms work unchanged in gulp or raw streams
 import { task, series, src, dest } from 'node-build-stream';
-import { initWasmModules, optimize, responsive, transform } from '@localnerve/gulp-images';
-
-await initWasmModules(); // required once before any pipeline — loads the WASM codecs
+import { optimize, responsive, transform } from '@localnerve/gulp-images';
 
 const settings = {
   prod: true,            // optimizers are no-ops unless this is true
@@ -59,14 +57,15 @@ The `output` object ends up shaped like `output[key][width] = { basename, mimeTy
 | Group | Import path | What it does |
 |-------|-------------|--------------|
 | **optimize** | `@localnerve/gulp-images/optimize` | In-place re-encode: `svg` (svgo), `jpeg` (mozjpeg), `png` (oxipng), `webp`, `avif`, `jxl`. No-op unless `settings.prod === true`. |
-| **responsive** | `@localnerve/gulp-images/responsive` | `responsive(settings, output?)` — config-driven size variants via gulp-responsive. |
+| **responsive** | `@localnerve/gulp-images/responsive` | `responsive(settings, output?)` — config-driven size variants (`@jsquash/resize`). |
 | **transform** | `@localnerve/gulp-images/transform` | `toWebp` / `toAvif` / `toJxl` — decode any supported raster, re-encode to the target format. |
 
 ## Documentation
 
-- [docs/getting-started.md](./docs/getting-started.md) — install, WASM init, full pipelines for node-build-stream / gulp / vanilla streams
+- [docs/getting-started.md](./docs/getting-started.md) — install, full pipelines for node-build-stream / gulp / vanilla streams
 - [docs/api.md](./docs/api.md) — complete export surface: signatures, settings keys, behavior notes
 - [docs/responsive.md](./docs/responsive.md) — responsive config + metadata output
+- [docs/dependency-overrides.md](./docs/dependency-overrides.md) — recommended overrides that clear svgo's `npm audit` warnings
 - [examples/](./examples/) — runnable builds per runner style (each standalone with its own `package.json`)
 - [llms.txt](./llms.txt) — compact API summary for AI agents
 - [AGENTS.md](./AGENTS.md) — conventions for contributors and coding agents

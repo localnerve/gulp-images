@@ -9,14 +9,8 @@
  */
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { initWasmModules } from '../src/utils.js';
 import { toAvif } from '../src/transform/index.js';
 import { vinylFile, pipeFile } from './helpers.js';
-
-// Initialize WASM once for all toAvif tests
-before(async () => {
-  await initWasmModules();
-});
 
 // Avif magic bytes: ?? ?? ?? ?? 66 74 79 70 61 76 69 66
 //                               F  T  Y  P  A  V  I  F

@@ -21,7 +21,7 @@ const pluginName = '@localnerve/to-jxl';
  *
  * Converted files have their extension replaced with `.jxl`.  When the
  * filename follows the `<key>-<sub>-<width>` naming convention used by
- * gulp-responsive output AND `output` is provided, the transform also
+ * `responsive` output AND `output` is provided, the transform also
  * updates `output[key][width]` with the new basename and mimeType—mirroring
  * the `data.images` updates in the original implementation.
  *
@@ -34,7 +34,7 @@ const pluginName = '@localnerve/to-jxl';
  * @returns {Transform} A Node.js Transform stream in object mode
  */
 export function toJxl(settings, output) {
-  const { jxlOptions } = settings;
+  const { jxlOptions, threads } = settings;
   const exts = ['.jpg', '.jpeg', '.png', '.webp', '.avif'];
   const decoders = [decodeJpeg, decodeJpeg, decodePng, decodeWebp, decodeAvif];
 
@@ -58,7 +58,7 @@ export function toJxl(settings, output) {
           const width = Number(nameParts.slice(2, 3)[0]);
 
           const imageData = await decoders[decoderIndex](file.contents);
-          file.contents = Buffer.from(await encodeJxl(imageData, jxlOptions));
+          file.contents = Buffer.from(await encodeJxl(imageData, jxlOptions, threads));
 
           for (const ext of exts) {
             file.path = file.path.replace(ext, '.jxl');

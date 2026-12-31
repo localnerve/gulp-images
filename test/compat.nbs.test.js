@@ -18,13 +18,7 @@ import { Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { src, dest } from 'node-build-stream';
 import { optimize, responsive, transform } from '../src/index.js';
-import { initWasmModules } from '../src/utils.js';
 import { FIXTURES } from './helpers.js';
-
-// Initialize WASM once for all compat tests
-before(async () => {
-  await initWasmModules();
-});
 
 /**
  * Collect files emitted by a stream without touching the filesystem.

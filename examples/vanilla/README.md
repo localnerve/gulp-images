@@ -6,18 +6,17 @@ The most direct proof that `@localnerve/gulp-images` is **gulp-agnostic**: no gu
 
 ```bash
 npm install
-npm run build        # = node build.mjs (Node >= 20)
+npm run build        # = node build.mjs (Node >= 22.24)
 ```
 
 Output lands in `dist/images/`, and the collected `output[key][width]` metadata is printed at the end.
 
 ## What it does
 
-1. `await initWasmModules()` — loads the jSquash WASM codecs (required once).
-2. Reads every file in `INPUT_DIR` (the repo's test fixtures by default) and wraps each in a `new Vinyl({ cwd, base, path, contents })`.
-3. Feeds them into the pipeline with `Readable.from(files)`:
+1. Reads every file in `INPUT_DIR` (the repo's test fixtures by default) and wraps each in a `new Vinyl({ cwd, base, path, contents })`.
+2. Feeds them into the pipeline with `Readable.from(files)`:
    `responsive.responsive(settings, output)` → `optimize.jpeg(settings)` → `transform.toWebp(settings, output)`.
-4. Writes outputs with a ~10-line object-mode `Transform` that stands in for any runner's `dest()`.
+3. Writes outputs with a ~10-line object-mode `Transform` that stands in for any runner's `dest()`.
 
 ## When you'd use this
 

@@ -4,7 +4,7 @@ import { Transform } from 'node:stream';
  *
  * Converted files have their extension replaced with `.avif`.  When the
  * filename follows the `<key>-<sub>-<width>` naming convention used by
- * gulp-responsive output AND `output` is provided, the transform also
+ * `responsive` output AND `output` is provided, the transform also
  * updates `output[key][width]` with the new basename and mimeType—mirroring
  * the `data.images` updates in the original implementation.
  *

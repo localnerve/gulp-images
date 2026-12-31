@@ -10,20 +10,21 @@ Key facts to preserve in any docs/examples you write:
 
 - **WASM-based**: all raster codecs are jSquash WASM modules (`@jsquash/*`). No native binaries, no host/container prerequisites — clean installs and small builder images.
 - **Modern codecs**: webp, avif, and jxl first-class (optimize *and* transcode). This is the differentiator vs most image pipeline libraries; keep it prominent.
-- **Responsive resizing** comes from the re-exported `@localnerve/gulp-responsive` package (also gulp-agnostic) via `responsive.responsive(settings, output)`.
+- **Responsive resizing** is `responsive.responsive(settings, output)`, built on `@jsquash/resize`. sharp is a dev dependency only (fixtures, and as the reference in tests). Never import it from `src/`; a test fails if a production dependency is native.
 
 ## Repository layout
 
 ```
 src/
-  index.js            # top-level: re-exports optimize/responsive/transform + initWasmModules
-  utils.js            # shared: WASM init, jSquash codec re-exports, checkSkip/log/handleError/passThrough
+  index.js            # top-level: re-exports optimize/responsive/transform
+  utils.js            # shared: jSquash codec wrappers, checkSkip/log/handleError/passThrough
   optimize/           # svg (svgo), jpeg (mozjpeg), png (oxipng), webp, avif, jxl — in-place re-encode
-  responsive/index.js # wraps @localnerve/gulp-responsive; writes output[key][width] metadata
+  responsive/         # index.js: resize + output[key][width] metadata; config.js: option rules
+  orientation.js      # reads EXIF/AVIF rotation; utils.js decoders apply it
   transform/          # toWebp / toAvif / toJxl — decode any raster, re-encode to target format
 test/                 # node:test suites + helpers.js (vinylFile/pipeFile) + fixtures/img/*
 examples/             # runnable build examples (node-build-stream, gulp, vanilla)
-docs/                 # getting-started.md, api.md, responsive.md — the full docs
+docs/                 # getting-started.md, api.md, responsive.md, dependency-overrides.md — the full docs
 scripts/typecheck.mjs # per-file tsgo typecheck helper (tsc@7 can't mix -p with file args)
 types/                # GENERATED .d.ts (committed; regenerate with npm run build:types)
 tsconfig.json         # emit config: allowJs+checkJs+strict → types/
@@ -35,18 +36,18 @@ Package exports (`package.json` `exports`): `.`, `./optimize`, `./responsive`, `
 
 ## Conventions (match existing code)
 
-- **ESM only**, Node ≥ 20. No TypeScript, no build step — source ships as-is.
+- **ESM only**, Node ≥ 22.24. No TypeScript, no build step — source ships as-is.
 - Every public function returns a `new Transform({ objectMode: true, transform: async (file, encoding, next) => { ... } })`. Always call `next(null, file)` on success and `handleError(owner, file, next, error)` on failure; never throw out of the transform callback.
 - **Skip logic**: use `checkSkip(file, exts)` from `utils.js` (wrong extension, empty contents, stream, or null → pass through untouched). Keep it as the first statement in a transform.
 - **Buffer-only processing**: transforms only act when `file.isBuffer()`. Do not add stream-content handling without changing `checkSkip` semantics deliberately.
 - Optimizers are **no-op pass-throughs unless `settings.prod === true`** (return `passThrough()`). Preserve this contract.
 - Use the shared helpers — `log(owner, file, message)`, `handleError(...)`, `passThrough()` — instead of reimplementing console/error code.
-- jSquash codec functions are re-exported from `utils.js`; import them from there, not directly from `@jsquash/*` (keeps the WASM init in one place).
-- Metadata convention: `output[key][width] = { basename, mimeType }`, where `key`/`width` derive from the gulp-responsive filename pattern `<key1>-<key2>-<width>.<ext>`. `responsive` writes it; `transform/*` updates existing entries in place.
+- jSquash codec functions are re-exported from `utils.js`; import them from there, not directly from `@jsquash/*` (keeps the typed WASM boundary in one place).
+- Metadata convention: `output[key][width] = { basename, mimeType }`, where `key`/`width` derive from the filename pattern `<key1>-<key2>-<width>.<ext>`. `responsive` writes it; `transform/*` updates existing entries in place.
 - JSDoc on every exported function (name, params, returns), copyright header on each file (AGPL-3.0-or-later, LocalNerve LLC).
 - **JSDoc types are load-bearing**: `npm run typecheck` runs tsc@7 (tsgo) with `strict` + `checkJs`, and `npm run build:types` emits the published `.d.ts` from these annotations. Use the shared typedefs from `utils.js` — `Settings`, `OutputMetadata`, `VinylFile`, `Image`, `EncoderOptions`, `ImageVariant`. Re-run `build:types` after any JSDoc signature change so committed `types/` stays in sync (it's committed, like node-build-stream does).
 - **Never leak DOM globals or ambient shims into public signatures**: the generated `types/` must reference only node built-ins and this package's own typedefs. jSquash codecs' browser-oriented types are papered over by the thin wrappers in `utils.js` (cast at the wasm boundary) and `src/types.d.ts` (ambient shim — it is NOT emitted, so nothing from it can leak).
-- `src/types.d.ts` holds ambient declarations only (global `EmscriptenWasm` namespace for jSquash's .d.ts files, shims for untyped deps like `@localnerve/gulp-responsive`). Keep it non-module (no top-level imports) and remember per-file typechecks must include it explicitly (the helper does).
+- `src/types.d.ts` holds ambient declarations only (shims for untyped deps, currently `vinyl`). Keep it non-module (no top-level imports) and remember per-file typechecks must include it explicitly (the helper does).
 - Style: 2-space indent, single quotes, semicolons, spaces inside block braces (`{ x }`). `eslint.config.js` is authoritative — run `npm run lint` to settle any doubt.
 
 ## Commands
@@ -65,23 +66,23 @@ node scripts/typecheck.mjs src/x.js   # typecheck a single file (tsgo can't mix 
 ## Testing notes
 
 - Framework is `node:test` (`node --test`). Test files are `test/<group>.<topic>.test.js`.
-- **Always `await initWasmModules()` before any codec-touching test** — see existing suites for the top-level pattern.
+- Codecs load their own WASM on first use; tests need no setup for it.
 - Build test inputs with `vinylFile(name)` from `test/helpers.js` (reads `test/fixtures/img/`) and run one file through a transform with `pipeFile(transform, file)`.
 - Fixtures are committed binary files; don't edit them by hand — regenerate with the fixture script if missing/corrupt.
 - Tests assert on `file.contents` / `file.extname` / metadata objects, not on console output.
 
 ## Gotchas
 
-- Forgetting `initWasmModules()` throws at codec call time, not import time.
-- `wasm-feature-detect` SIMD check runs inside `initWasmModules`; the webp encoder silently falls back to non-SIMD when unsupported — expected, not a bug.
-- jxl encode is single-threaded only (see `utils.js`); don't "fix" it to use the multithreaded wasm without checking upstream jSquash.
+- There is no WASM init step. `initWasmModules()` was removed in 2.0; don't reintroduce path-based `.wasm` loading.
+- `settings.threads` turns on threaded avif/jxl/png encoding. The count is process-wide: jSquash can't resize a running pool, and a rejected `init()` drops the running codec, so `utils.js` checks for conflicts first. Keep each threaded test configuration in its own test file (`node --test` runs each file in its own process).
 - The `output` metadata update in `transform/*` only fires for files matching the `<key1>-<key2>-<width>` naming convention — plain filenames are converted but produce no metadata.
 - `responsive` requires a non-empty `settings.responsiveConfig`; an empty object is an intentional pass-through, not an error.
 - Changing a JSDoc signature without running `npm run build:types` leaves committed `types/` stale — the published package would then ship wrong declarations. `check` typechecks but does not regenerate; run `build:types` in the same change.
+- `decode*` in `utils.js` always return upright pixels. Keep that in the decoders, so every pipeline gets it.
 
 ## Docs & examples policy
 
-- The README is a **short summary** (~80 lines): it leads with gulp-agnostic streams, WASM/clean install, webp+avif+jxl support, and the responsive re-export in that order, then links out. Do not grow it back into a full reference — put detail in `docs/`.
-- Doc roles: `docs/getting-started.md` (setup + pipelines), `docs/api.md` (single-load API reference), `docs/responsive.md` (config + metadata). Keep them consistent with the code; when an API changes, update all three **and** `llms.txt` in the same change.
+- The README is a **short summary** (~80 lines): it leads with gulp-agnostic streams, WASM/clean install, webp+avif+jxl support, and responsive resizing in that order, then links out. Do not grow it back into a full reference — put detail in `docs/`.
+- Doc roles: `docs/getting-started.md` (setup + pipelines), `docs/api.md` (single-load API reference), `docs/responsive.md` (config + metadata), `docs/dependency-overrides.md` (audit overrides for consumers; keep its versions in step with `overrides` in `package.json`). Keep them consistent with the code; when an API changes, update all three **and** `llms.txt` in the same change.
 - `llms.txt` is the first thing coding agents see when they discover this package inside another project's `node_modules/@localnerve/gulp-images/`. Keep it self-contained (one-glance API + gotchas + doc links) and current with `docs/api.md`.
 - Examples in `examples/` must be runnable as written from their own directory (`npm install && npm run build`; own `package.json`, deps via `"file:../.."`) and prefer `node-build-stream` over gulp. Gulp examples stay available but secondary. They read `test/fixtures/img/` as sample images by reference — don't commit new binaries for them. Note: nbs `src()` drops glob hits outside its `cwd` (use `{ cwd }` + a plain pattern), and node:fs globs don't descend into symlinked directories.

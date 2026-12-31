@@ -14,13 +14,7 @@ import path from 'node:path';
 import { Writable } from 'node:stream';
 import gulp from 'gulp';
 import { transform } from '../src/index.js';
-import { initWasmModules } from '../src/utils.js';
 import { FIXTURES } from './helpers.js';
-
-// Initialize WASM once for all compat tests
-before(async () => {
-  await initWasmModules();
-});
 
 describe('gulp compatibility', () => {
   describe('transform.toWebp driven by gulp.src', () => {

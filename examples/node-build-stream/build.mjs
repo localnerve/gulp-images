@@ -14,9 +14,7 @@
  */
 import path from 'node:path';
 import { task, series, src, dest } from 'node-build-stream';
-import { initWasmModules, optimize, responsive, transform } from '@localnerve/gulp-images';
-
-await initWasmModules(); // required once before any pipeline — loads the WASM codecs
+import { optimize, responsive, transform } from '@localnerve/gulp-images';
 
 const settings = {
   prod: true,            // optimizers are no-ops unless this is true
