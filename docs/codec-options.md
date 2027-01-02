@@ -9,7 +9,7 @@ Every setting you can pass to the encoders, with defaults, ranges and links to t
 | [`webpOptions`](#webpoptions) | `optimize.webp`, `transform.toWebp` | [@jsquash/webp](https://github.com/jamsinclair/jSquash/tree/main/packages/webp) | libwebp 1.6.0 |
 | [`avifOptions`](#avifoptions) | `optimize.avif`, `transform.toAvif` | [@jsquash/avif](https://github.com/jamsinclair/jSquash/tree/main/packages/avif) | libavif 1.0.1 |
 | [`jxlOptions`](#jxloptions) | `optimize.jxl`, `transform.toJxl` | [@jsquash/jxl](https://github.com/jamsinclair/jSquash/tree/main/packages/jxl) | libjxl 0.13.0 |
-| [`svgoOptions`](#svgooptions) | `optimize.svg` | [svgo](https://github.com/svg/svgo) | |
+| [`svgoOptions`](#svgooptions) | `optimize.svg` | [svgtidy](https://github.com/honkinglin/svgtidy) | svgtidy 0.4 |
 
 ```js
 const settings = {
@@ -30,7 +30,7 @@ Set only what you want to change. Everything else uses the defaults below. `resp
 - **Optimizing JPEG, WebP, AVIF or JXL is lossy by default.** The image is decoded and encoded again, so each pass loses a little quality. Run the optimizers on your originals, not on their output. PNG is lossless.
 - **Files can get larger.** The new file always replaces the old one. A JPEG already saved at quality 20 grows when it's encoded again at the default of 75. The log line shows the change, and a negative percentage means the file grew.
 - **Quality numbers don't match between formats.** 80 means something different in each encoder. Compare the results by eye.
-- **Misspelled options are ignored**, without a warning.
+- **Misspelled options are ignored**, without a warning. The exception is `svgoOptions`, where they are errors.
 - **Don't pass `undefined` or `null`.** They replace the default instead of using it. `mozjpegOptions: { quality: undefined }` encodes at quality 0. Leave the key out instead.
 - **Metadata isn't kept.** Rotation is applied to the pixels, but EXIF data and color profiles are dropped.
 
@@ -186,11 +186,10 @@ Values out of range fail with `Encoding error.` Transparency is always lossless.
 
 ## `svgoOptions`
 
-This is a standard svgo config object. `path` is set for you from the file being processed. svgo config files, such as `svgo.config.mjs`, are not read.
+Options for svgtidy. The name is from svgo, which earlier versions used, and svgo-style options still work:
 
 ```js
 svgoOptions: {
-  multipass: true,
   plugins: [
     { name: 'preset-default', params: { overrides: { cleanupIds: false } } },
     'removeDimensions'
@@ -198,10 +197,23 @@ svgoOptions: {
 }
 ```
 
+This is the same in svgtidy's own style:
+
+```js
+svgoOptions: {
+  disable: ['cleanupIds'],
+  enable: ['removeDimensions']
+}
+```
+
 - Setting `plugins` replaces the default list, so include `preset-default` unless you want only your own plugins.
 - Turn `cleanupIds` off if your CSS or scripts refer to ids in the SVG.
+- `<title>` and `<script>` elements are kept, unlike svgtidy's own default. To remove them, add `removeTitle` or `removeScriptElement` to `enable` or `plugins`.
+- Invalid SVG is a stream error. Set `strict: false` to pass it through unchanged instead.
+- Unknown or unsupported options are also errors. Custom plugins, a `prefixIds` function, `removeAttributesBySelector`, `datauri`, and `js2svg` settings other than `pretty` don't work. `path` is ignored.
+- Config files, such as `svgo.config.mjs`, are not read.
 
-**Source:** [svgo README](https://github.com/svg/svgo#configuration) · [plugins](https://svgo.dev/docs/plugins/)
+**Source:** [options](https://github.com/honkinglin/svgtidy#configuration) · [plugins](https://github.com/honkinglin/svgtidy/blob/main/docs/plugins.md) · [coming from svgo](https://github.com/honkinglin/svgtidy/blob/main/docs/migrating-from-svgo.md)
 
 ## Lossless in every format
 

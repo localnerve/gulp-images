@@ -45,7 +45,7 @@ const IMAGES_DIR = path.resolve(import.meta.dirname, '../../test/fixtures/img');
 task('images', () => {
   const stream = src('*', { cwd: IMAGES_DIR })
     .pipe(responsive.responsive(settings, output)) // size variants (no-op files pass through)
-    .pipe(optimize.svg(settings))                  // svgo
+    .pipe(optimize.svg(settings))                  // svgtidy
     .pipe(optimize.jpeg(settings))                 // mozjpeg
     .pipe(optimize.png(settings))                  // oxipng
     .pipe(optimize.webp(settings))                 // libwebp

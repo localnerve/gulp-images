@@ -18,13 +18,13 @@ Key facts to preserve in any docs/examples you write:
 src/
   index.js            # top-level: re-exports optimize/responsive/transform
   utils.js            # shared: jSquash codec wrappers, checkSkip/log/handleError/passThrough
-  optimize/           # svg (svgo), jpeg (mozjpeg), png (oxipng), webp, avif, jxl — in-place re-encode
+  optimize/           # svg (svgtidy), jpeg (mozjpeg), png (oxipng), webp, avif, jxl — in-place re-encode
   responsive/         # index.js: resize + output[key][width] metadata; config.js: option rules
   orientation.js      # reads EXIF/AVIF rotation; utils.js decoders apply it
   transform/          # toWebp / toAvif / toJxl — decode any raster, re-encode to target format
 test/                 # node:test suites + helpers.js (vinylFile/pipeFile) + fixtures/img/*
 examples/             # runnable build examples (node-build-stream, gulp, vanilla)
-docs/                 # getting-started.md, api.md, responsive.md, codec-options.md, dependency-overrides.md — the full docs
+docs/                 # getting-started.md, api.md, responsive.md, codec-options.md — the full docs
 scripts/typecheck.mjs # per-file tsgo typecheck helper (tsc@7 can't mix -p with file args)
 types/                # GENERATED .d.ts (committed; regenerate with npm run build:types)
 tsconfig.json         # emit config: allowJs+checkJs+strict → types/
@@ -78,11 +78,12 @@ node scripts/typecheck.mjs src/x.js   # typecheck a single file (tsgo can't mix 
 - The `output` metadata update in `transform/*` only fires for files matching the `<key1>-<key2>-<width>` naming convention — plain filenames are converted but produce no metadata.
 - `responsive` requires a non-empty `settings.responsiveConfig`; an empty object is an intentional pass-through, not an error.
 - Changing a JSDoc signature without running `npm run build:types` leaves committed `types/` stale — the published package would then ship wrong declarations. `check` typechecks but does not regenerate; run `build:types` in the same change.
+- `optimize/svg.js` keeps `<title>` and `<script>`, which svgtidy removes by default, and sets `strict`. svgtidy is young and pinned to an exact version: run `test/optimize.svg.render.test.js` before raising it.
 - `decode*` in `utils.js` always return upright pixels. Keep that in the decoders, so every pipeline gets it.
 
 ## Docs & examples policy
 
 - The README is a **short summary** (~80 lines): it leads with gulp-agnostic streams, WASM/clean install, webp+avif+jxl support, and responsive resizing in that order, then links out. Do not grow it back into a full reference — put detail in `docs/`.
-- Doc roles: `docs/getting-started.md` (setup + pipelines), `docs/api.md` (single-load API reference), `docs/responsive.md` (config + metadata), `docs/codec-options.md` (every encoder option; a test compares its names and defaults with the installed `@jsquash` packages, so update it when they change), `docs/dependency-overrides.md` (audit overrides for consumers; keep its versions in step with `overrides` in `package.json`). Keep them consistent with the code; when an API changes, update all three **and** `llms.txt` in the same change.
+- Doc roles: `docs/getting-started.md` (setup + pipelines), `docs/api.md` (single-load API reference), `docs/responsive.md` (config + metadata), `docs/codec-options.md` (every encoder option; a test compares its names and defaults with the installed `@jsquash` packages, so update it when they change). Keep them consistent with the code; when an API changes, update all three **and** `llms.txt` in the same change.
 - `llms.txt` is the first thing coding agents see when they discover this package inside another project's `node_modules/@localnerve/gulp-images/`. Keep it self-contained (one-glance API + gotchas + doc links) and current with `docs/api.md`.
 - Examples in `examples/` must be runnable as written from their own directory (`npm install && npm run build`; own `package.json`, deps via `"file:../.."`) and prefer `node-build-stream` over gulp. Gulp examples stay available but secondary. They read `test/fixtures/img/` as sample images by reference — don't commit new binaries for them. Note: nbs `src()` drops glob hits outside its `cwd` (use `{ cwd }` + a plain pattern), and node:fs globs don't descend into symlinked directories.

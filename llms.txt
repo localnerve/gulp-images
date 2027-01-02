@@ -44,11 +44,10 @@ export default series('images');
 ```
 
 ## Docs index (load these for full detail)
-- [docs/getting-started.md](./docs/getting-started.md) — install, upgrading from 1.x, pipelines for node-build-stream / gulp / vanilla streams. **Start here.**
+- [docs/getting-started.md](./docs/getting-started.md) — install, upgrading from 1.x and 2.x, pipelines for node-build-stream / gulp / vanilla streams. **Start here.**
 - [docs/api.md](./docs/api.md) — complete export surface: signatures, params, settings keys, behavior notes.
 - [docs/codec-options.md](./docs/codec-options.md) — every encoder option (`mozjpegOptions`, `oxipngOptions`, `webpOptions`, `avifOptions`, `jxlOptions`, `svgoOptions`): defaults, ranges, pitfalls, jSquash source links.
 - [docs/responsive.md](./docs/responsive.md) — responsive config, metadata output shape, combining with transforms.
-- [docs/dependency-overrides.md](./docs/dependency-overrides.md) — root `package.json` overrides that clear svgo's `npm audit` warnings.
 - [AGENTS.md](./AGENTS.md) — contributor/agent conventions for modifying this library itself.
 - [examples/](./examples/) — runnable builds per runner style (each has its own package.json).
 
@@ -57,6 +56,7 @@ export default series('images');
 - `responsiveConfig` options: `width`, `height`, `format`, `quality`, `progressive`, `rename`, `withoutEnlargement`, `skipOnEnlargement`, `kernel`. Anything else throws. Input: jpg, png, webp, avif, jxl.
 - Decoding turns rotated photos upright. EXIF data and color profiles are not kept.
 - Codec options: misspelled keys are ignored, and `undefined` or `null` values override the default (jpeg `quality: undefined` encodes at 0). JPEG/WebP/AVIF/JXL optimizing is lossy by default, and output can be larger than the input.
+- `svgoOptions` goes to svgtidy. It accepts svgo-style `plugins`, but not custom plugins, a `prefixIds` function, `removeAttributesBySelector` or `js2svg` keys other than `pretty`; unsupported options and invalid SVG are stream errors.
 - Optimizers are no-op pass-throughs unless `settings.prod === true`.
 - Metadata updates in `transform/*` only fire for filenames matching `<key1>-<key2>-<width>.<ext>`; other files are still converted.
 - No init step: codecs load their WASM on first use. `initWasmModules()` existed in 1.x and was removed in 2.0. Encoding uses one thread unless `settings.threads` is set (avif, jxl, png only; one value per process, a different later value is a stream error).
@@ -64,6 +64,6 @@ export default series('images');
 
 ## Upstream references
 - jSquash codec option references: https://github.com/jamsinclair/jSquash (packages/webp|avif|jxl|jpeg|oxipng meta.ts)
-- svgo options: https://svgo.dev/docs/plugins/
+- svgtidy options (`svgoOptions`): https://github.com/honkinglin/svgtidy#configuration
 
 License: AGPL-3.0-or-later. Package metadata: `package.json` in this directory.

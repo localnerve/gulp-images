@@ -58,7 +58,7 @@ In-place re-encoding with the appropriate codec. Each optimizer:
 
 | Export | Handles | Codec | Settings key for codec options |
 |--------|---------|-------|--------------------------------|
-| `svg(settings)` | `.svg` | [svgo](https://github.com/svg/svgo) | [`svgoOptions`](./codec-options.md#svgooptions) |
+| `svg(settings)` | `.svg` | [svgtidy](https://github.com/honkinglin/svgtidy) | [`svgoOptions`](./codec-options.md#svgooptions) |
 | `jpeg(settings)` | `.jpg`, `.jpeg` | mozjpeg ([@jsquash/jpeg](https://github.com/jamsinclair/jSquash)) | [`mozjpegOptions`](./codec-options.md#mozjpegoptions) |
 | `png(settings)` | `.png` | oxipng ([@jsquash/oxipng](https://github.com/jamsinclair/jSquash)) | [`oxipngOptions`](./codec-options.md#oxipngoptions) |
 | `webp(settings)` | `.webp` | libwebp ([@jsquash/webp](https://github.com/jamsinclair/jSquash)) | [`webpOptions`](./codec-options.md#webpoptions) |

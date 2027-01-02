@@ -1,11 +1,6 @@
 /**
  * Tests for optimize/svg — @localnerve/gulp-images
  *
- * The fixture is a compact single-line SVG (~290 bytes).
- * The svgo options use { js2svg: { indent: 4, pretty: true } }, which causes
- * the output to be larger than the input — we assert this as proof the
- * transform ran and applied the options.
- *
  * Copyright (c) 2025 Alex Grant <info@localnerve.com> (https://www.localnerve.com), LocalNerve LLC
  * AGPL-3.0-or-later
  */
@@ -29,21 +24,18 @@ describe('optimize/svg', () => {
     });
   });
 
-  // prod: true, pretty: true — file should GROW (pretty-printing adds whitespace)
+  // prod: true, pretty: true — options are applied
   describe('when prod is true with pretty-print options', () => {
     let file;
-    let originalSize;
     let result;
 
     before(async () => {
       file = await vinylFile('sample.svg');
-      originalSize = file.contents.length;
 
       const transform = svg({
         prod: true,
         svgoOptions: {
-          // Deliberately increases file size to confirm options were applied
-          js2svg: { indent: 4, pretty: true }
+          js2svg: { pretty: true }
         }
       });
       result = await pipeFile(transform, file);
@@ -53,11 +45,8 @@ describe('optimize/svg', () => {
       assert.equal(result.extname, '.svg');
     });
 
-    it('produces output larger than the compact input (pretty-print adds whitespace)', () => {
-      assert.ok(
-        result.contents.length > originalSize,
-        `expected output (${result.contents.length} bytes) to be larger than input (${originalSize} bytes)`
-      );
+    it('applies the options', () => {
+      assert.match(result.contents.toString('utf8'), /\n +<circle/, 'expected indented output');
     });
 
     it('output is valid UTF-8 XML starting with <svg', () => {
@@ -76,6 +65,62 @@ describe('optimize/svg', () => {
       const result = await pipeFile(transform, file);
 
       assert.equal(result.contents.length, originalSize, 'non-svg file should not be touched');
+    });
+  });
+
+  describe('options', () => {
+    const SOURCE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" width="9" height="9"><title>T</title>' +
+      '<script>run()</script><path id="keep" d="M0 0h5v5z"/></svg>';
+
+    const run = async (svgoOptions, source = SOURCE) => {
+      const file = await vinylFile('sample.svg');
+      file.contents = Buffer.from(source);
+      const result = await pipeFile(svg({ prod: true, svgoOptions }), file);
+      return result.contents.toString('utf8');
+    };
+
+    for (const [name, options] of Object.entries({
+      'no options': undefined,
+      'empty options': {},
+      'preset-default': { plugins: ['preset-default'] },
+      'other plugins disabled': { disable: ['cleanupIds'] }
+    })) {
+      it(`keeps title and script with ${name}`, async () => {
+        const text = await run(options);
+        assert.match(text, /<title>T<\/title>/);
+        assert.match(text, /<script>/);
+      });
+    }
+
+    for (const [name, options] of Object.entries({
+      enable: { enable: ['removeTitle', 'removeScriptElement'] },
+      'svgo-style plugins': { plugins: ['preset-default', { name: 'removeTitle' }, 'removeScripts'] }
+    })) {
+      it(`removes title and script when asked through ${name}`, async () => {
+        assert.doesNotMatch(await run(options), /<title|<script/);
+      });
+    }
+
+    it('supports preset-default overrides and extra plugins', async () => {
+      const text = await run({
+        plugins: [{ name: 'preset-default', params: { overrides: { cleanupIds: false } } }, 'removeDimensions']
+      });
+      assert.match(text, /id="keep"/);
+      assert.doesNotMatch(text, /width=/);
+    });
+
+    it('ignores path', async () => {
+      assert.equal(await run({ path: 'x.svg' }), await run({}));
+    });
+
+    it('emits an error for unsupported options', async () => {
+      await assert.rejects(run({ plugins: [{ name: 'custom', fn: () => ({}) }] }), { name: 'PluginError', message: /custom/ });
+      await assert.rejects(run({ js2svg: { indent: 4 } }), { name: 'PluginError', message: /indent/ });
+    });
+
+    it('emits an error for invalid SVG unless strict is false', async () => {
+      await assert.rejects(run({}, '<svg><g></svg>'), { name: 'PluginError', message: /invalid SVG/ });
+      assert.equal(await run({ strict: false }, '<svg><g></svg>'), '<svg><g></svg>');
     });
   });
 });

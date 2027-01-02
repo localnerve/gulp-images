@@ -58,7 +58,7 @@ The `output` object ends up shaped like `output[key][width] = { basename, mimeTy
 
 | Group | Import path | What it does |
 |-------|-------------|--------------|
-| **optimize** | `@localnerve/gulp-images/optimize` | In-place re-encode: `svg` (svgo), `jpeg` (mozjpeg), `png` (oxipng), `webp`, `avif`, `jxl`. No-op unless `settings.prod === true`. |
+| **optimize** | `@localnerve/gulp-images/optimize` | In-place re-encode: `svg` (svgtidy), `jpeg` (mozjpeg), `png` (oxipng), `webp`, `avif`, `jxl`. No-op unless `settings.prod === true`. |
 | **responsive** | `@localnerve/gulp-images/responsive` | `responsive(settings, output?)` — config-driven size variants (`@jsquash/resize`). |
 | **transform** | `@localnerve/gulp-images/transform` | `toWebp` / `toAvif` / `toJxl` — decode any supported raster, re-encode to the target format. |
 
@@ -68,7 +68,6 @@ The `output` object ends up shaped like `output[key][width] = { basename, mimeTy
 - [docs/api.md](./docs/api.md) — complete export surface: signatures, settings keys, behavior notes
 - [docs/codec-options.md](./docs/codec-options.md) — every encoder option for JPEG, PNG, WebP, AVIF, JXL and SVG, with defaults, ranges and links to the [jSquash](https://github.com/jamsinclair/jSquash) source
 - [docs/responsive.md](./docs/responsive.md) — responsive config + metadata output
-- [docs/dependency-overrides.md](./docs/dependency-overrides.md) — recommended overrides that clear svgo's `npm audit` warnings
 - [examples/](./examples/) — runnable builds per runner style (each standalone with its own `package.json`)
 - [llms.txt](./llms.txt) — compact API summary for AI agents
 - [AGENTS.md](./AGENTS.md) — conventions for contributors and coding agents
