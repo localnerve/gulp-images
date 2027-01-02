@@ -1,6 +1,6 @@
 {
   "name": "@localnerve/gulp-images",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Reusable gulp image processing transforms: optimize (svg, jpeg, png, avif, jxl), responsive, and transform (toWebp, toAvif, toJxl).",
   "type": "module",
   "scripts": {
@@ -39,6 +39,7 @@
     "src",
     "types",
     "docs",
+    "!docs/images",
     "AGENTS.md",
     "llms.txt",
     "examples/README.md",
