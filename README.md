@@ -2,7 +2,11 @@
 
 > **Streaming image processing for JavaScript builds — WASM-based, modern codecs, and (despite the name) gulp-agnostic.**
 
-<img src="https://github.com/localnerve/gulp-images/blob/main/docs/images/gulp-images.webp?raw=true" alt="@localnerve/gulp-images package">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/localnerve/gulp-images/blob/main/docs/images/gulp-images.webp?raw=true">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/localnerve/gulp-images/blob/main/docs/images/gulp-images-light.webp?raw=true">
+  <img alt="@localnerve/gulp-images package" src="https://github.com/localnerve/gulp-images/blob/main/docs/images/gulp-images.webp?raw=true">
+</picture>
 
 `@localnerve/gulp-images` exports **object-mode `Transform` streams that operate on Vinyl-like file objects**. Gulp is one way to drive them, not a requirement — the same transforms run under [`node-build-stream`](https://www.npmjs.com/package/node-build-stream), your own task runner, or plain `node:stream` + [`vinyl`](https://www.npmjs.com/package/vinyl).
 
