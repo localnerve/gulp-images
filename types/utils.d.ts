@@ -141,7 +141,7 @@ export type Settings = {
         name: string;
     }>;
     /**
-     * - svgo options for optimize.svg
+     * - svgtidy or svgo-style options for optimize.svg
      */
     svgoOptions?: EncoderOptions;
     /**
@@ -243,7 +243,7 @@ export type Settings = {
  * @property {boolean} [prod] - Enable optimizers (default: no-op pass-through)
  * @property {number} [threads] - Threads for avif, jxl and png encoding (default: one thread). Applies to the whole process; the first value used wins.
  * @property {Record<string, ResponsiveUnit|ResponsiveUnit[]>|Array<ResponsiveUnit & { name: string }>} [responsiveConfig] - Variants to generate, keyed by filename or glob
- * @property {EncoderOptions} [svgoOptions] - svgo options for optimize.svg
+ * @property {EncoderOptions} [svgoOptions] - svgtidy or svgo-style options for optimize.svg
  * @property {EncoderOptions} [mozjpegOptions] - mozjpeg options for optimize.jpeg
  * @property {EncoderOptions} [oxipngOptions] - oxipng options for optimize.png
  * @property {EncoderOptions} [webpOptions] - libwebp options (optimize.webp, transform.toWebp)

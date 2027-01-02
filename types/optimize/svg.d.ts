@@ -6,7 +6,7 @@
  */
 import { Transform } from 'node:stream';
 /**
- * Gulp Transform that optimizes SVG files using svgo.
+ * Gulp Transform that optimizes SVG files using svgtidy.
  * When `settings.prod` is false (non-production), files pass through unchanged.
  *
  * @param {import('../utils.js').Settings} settings - Build settings

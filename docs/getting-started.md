@@ -10,8 +10,6 @@ npm install @localnerve/gulp-images
 
 Requires Node.js ≥ 22.24. **No system dependencies** — every raster codec is a [jSquash](https://github.com/jamsinclair/jSquash) WASM module, so `npm install` is the entire setup (no native toolchain, no container prerequisites).
 
-If `npm audit` reports `css-select`, `css-what` or `domutils`, add the [recommended overrides](./dependency-overrides.md) to your project.
-
 Optionally pair with a runner:
 
 ```bash
@@ -46,7 +44,7 @@ const output = {}; // optional — receives image metadata from responsive + tra
 task('images', () =>
   src('src/images/**')
     .pipe(responsive.responsive(settings, output)) // generate size variants (no-op if config empty)
-    .pipe(optimize.svg(settings))                  // svgo
+    .pipe(optimize.svg(settings))                  // svgtidy
     .pipe(optimize.jpeg(settings))                 // mozjpeg
     .pipe(optimize.png(settings))                  // oxipng
     .pipe(optimize.webp(settings))                 // libwebp
@@ -134,6 +132,22 @@ const output: OutputMetadata = {};
   - Resizing is slower than native sharp.
 - Rotated photos now come out upright. If you turned them yourself afterwards, remove that step.
 - Bundling your build script into one file? Keep `@jsquash/*` external so the codecs can find their `.wasm` files.
+
+## Upgrading from 2.x
+
+3.0 optimizes SVGs with [svgtidy](https://github.com/honkinglin/svgtidy), a WASM optimizer, instead of svgo.
+
+- Keep using `svgoOptions`. svgo-style `plugins`, including `preset-default` with `overrides`, still work.
+- Remove these from `svgoOptions`. They now cause an error:
+  - custom plugins
+  - `prefixIds` with a function (a string `prefix` works)
+  - `removeAttributesBySelector`
+  - every `js2svg` setting except `pretty`, and `datauri`
+- Expect different output from the same SVG. Compare your images after upgrading.
+- Delete any `css-select`, `css-what` or `domutils` overrides you added for svgo.
+- Bundling your build script into one file? Keep `svgtidy` external too.
+
+See [`svgoOptions`](./codec-options.md#svgooptions) for what is supported.
 
 ## Next steps
 

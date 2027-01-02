@@ -32,7 +32,7 @@ await fs.mkdir(OUT, { recursive: true });
 
 // ── SVG ──────────────────────────────────────────────────────────────────────
 // Deliberately compact / no pretty-print so the svg test can confirm file size
-// GROWS when svgo is run with { js2svg: { indent: 4, pretty: true } }.
+// gets line breaks when optimized with { js2svg: { pretty: true } }.
 const svgContent =
   '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">' +
   '<circle cx="100" cy="100" r="80" fill="#4a90e2"/>' +
